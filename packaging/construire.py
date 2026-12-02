@@ -63,6 +63,7 @@ def pyinstaller():
         "--add-data", f"interface/modele_suivi_telephone.html{SEP}interface",
         "--add-data", f"ressources{SEP}ressources",
         "--add-data", f"VERSION{SEP}.",
+        "--hidden-import", "interface.qualite_ecran",
         "--hidden-import", "PySide6.QtWebEngineWidgets",
         "--hidden-import", "PySide6.QtWebEngineCore",
         "--hidden-import", "PySide6.QtWebChannel",

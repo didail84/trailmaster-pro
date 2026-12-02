@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 100
+- Contrôle qualité intégré (Ctrl+Maj+Q, ou palette Ctrl+K › « Qualité ») : banc d'essai, garde-fous, sources des formules, « Signaler une erreur ».
+- Banc d'essai : VO2max comparé aux tables VDOT de Daniels, prédictions de Riegel, TRIMP de Banister, distances GPS, allures et conformité ; chaque calcul revérifié par une seconde méthode.
+- Garde-fous pendant l'utilisation : une VMA, un VO2max ou une charge physiologiquement impossible déclenche une alerte.
+- Sources déclarées avec date de vérification ; la règle « 125 m D+ = 1 km » est signalée « à confirmer » (les km-effort usuels comptent 100 m).
+- Les installateurs ne sont plus fabriqués si un seul cas de référence est faux.
+
 ## 99
 - Vrais installateurs prêts à l'emploi, fabriqués automatiquement par GitHub : `.exe` pour Windows, `.dmg` pour Mac Intel (compatible macOS 12 Monterey) et pour Mac Apple Silicon. Plus besoin d'installer Python.
 - Mise à jour en un clic depuis l'application installée : le bon installateur est téléchargé puis ouvert ; les données restent en place.
