@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 101
+- Cartes (créateur de parcours, carte réelle, aperçu au survol, suivi en direct) : elles restaient vides avec les versions récentes de Qt (« L is not defined ») — corrigé.
+- Série de tests commune à tous les logiciels de Didier : fenêtre visitée sans écran, saisies pièges, Internet coupé, sécurité, test du test ; sur Windows, Mac et Linux.
+
 ## 100
 - Contrôle qualité intégré (Ctrl+Maj+Q, ou palette Ctrl+K › « Qualité ») : banc d'essai, garde-fous, sources des formules, « Signaler une erreur ».
 - Banc d'essai : VO2max comparé aux tables VDOT de Daniels, prédictions de Riegel, TRIMP de Banister, distances GPS, allures et conformité ; chaque calcul revérifié par une seconde méthode.

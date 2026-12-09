@@ -21,3 +21,12 @@ export/
 
 .DS_Store
 Thumbs.db
+
+# Clés et réglages locaux : jamais publiés
+.env
+.env.*
+node_modules/
+# Rapport de la série commune (refait à chaque test)
+controle-serie.json
+controle-serie-complete.json
+tests/controle-test-du-test.json
