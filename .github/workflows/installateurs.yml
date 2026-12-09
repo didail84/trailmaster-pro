@@ -97,7 +97,7 @@ jobs:
         with:
           path: installateurs
           merge-multiple: true
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event.release.tag_name || inputs.tag }}
           files: installateurs/*
