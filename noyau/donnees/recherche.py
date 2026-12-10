@@ -107,6 +107,7 @@ def rechercher_partout(texte, athlete_id, nb_max_par_categorie):
 SECTIONS_REGLAGES = [
     ("Coach et IA", ["ia", "analyse", "gemini", "claude", "ton", "coach", "moteur", "groq"]),
     ("Montre et connecteurs", ["garmin", "strava", "montre", "connecteur", "pont", "drive", "agenda", "spotify"]),
+    ("Survol 3D", ["survol", "3d", "relief", "video", "film", "relive", "photo"]),
     ("Apparence", ["theme", "couleur", "sombre", "clair", "nuit", "soleil", "accent", "icone"]),
     ("Rythme de vie", ["travail", "trajet", "lever", "fatigue", "rythme"]),
     ("Notifications", ["alerte", "rappel", "notification", "barre des menus", "materiel", "chaussure"]),

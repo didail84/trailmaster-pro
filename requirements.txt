@@ -8,3 +8,6 @@ keyring
 Pillow>=10
 # Photos par dossard : lecture des numéros sur l'ordinateur, sans Internet (facultatif : sans lui, saisie à la main)
 rapidocr_onnxruntime>=1.2
+# Survol 3D : export vidéo MP4 (ffmpeg fourni avec le module). Les photos d'iPhone (HEIC) passent par
+# pillow-heif, installé à part par les installateurs (facultatif : sans lui, convertir les HEIC en JPEG).
+imageio-ffmpeg>=0.4

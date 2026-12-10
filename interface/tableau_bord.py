@@ -165,6 +165,7 @@ class TableauBord(QMainWindow):
                 ("📊  Analyses && Forme", self.ouvrir_analyses_et_forme, False),
                 ("🏔️  Performance trail", self.ouvrir_performance_trail, False),
                 ("⚔️  Duel sur un parcours", self.ouvrir_duel, False),
+                ("🏔️  Survol 3D", self.ouvrir_survol_3d, False),
                 ("📆  Bilans && objectifs", self.ouvrir_bilans_objectifs, False),
                 ("📋  Suivi", self.ouvrir_suivi, False),
                 ("🏆  Résultats de courses", self.ouvrir_resultats_courses, False),
@@ -1680,6 +1681,10 @@ class TableauBord(QMainWindow):
         from interface.duel import DuelFenetre
         self._ouvrir_ou_activer("duel", lambda: DuelFenetre(athlete_id_initial=self.athlete_actif_id))
 
+    def ouvrir_survol_3d(self):
+        from interface.survol_3d import ouvrir_survol
+        ouvrir_survol(self.athlete_actif_id)
+
     def ouvrir_defis_famille(self):
         from interface.defis_famille import DefisFamilleFenetre
         self._ouvrir_ou_activer("defis_famille", lambda: DefisFamilleFenetre(athlete_id_initial=self.athlete_actif_id))
@@ -1905,6 +1910,7 @@ class TableauBord(QMainWindow):
             ("LiveTrack coach", "garmin livetrack lien suivre coureur entraineur direct fc coach", self.ouvrir_livetrack_coach),
             ("Jour de course", "course compte a rebours sac ravitaillement roadbook depart playlist", self.ouvrir_jour_de_course),
             ("Duel sur un parcours", "comparer deux sorties meme parcours boucle portion", self.ouvrir_duel),
+            ("Survol 3D", "survol relief 3d film video photos parcours relive animation", self.ouvrir_survol_3d),
             ("Défis en famille", "defi famille enfants kids badges kilometres ensemble", self.ouvrir_defis_famille),
             ("Préparer ma semaine", "semaine planifier creneaux agenda montre playlist", self.ouvrir_preparer_semaine),
             ("Connecteurs Claude", "strava garmin alltrails trailsync agenda google gmail spotify playlist montre drive pont "

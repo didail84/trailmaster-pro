@@ -38,6 +38,7 @@ call .venv\Scripts\activate.bat
 echo 2/6 - Installation des dependances ^(peut prendre quelques minutes^)...
 python -m pip install --upgrade pip --quiet
 pip install -r requirements.txt --quiet
+pip install pillow-heif --quiet || echo   (Photos d'iPhone HEIC : module non disponible, convertis-les en JPEG.)
 pip install pyinstaller --quiet
 
 echo 3/6 - Construction de TrailMaster Pro.exe...

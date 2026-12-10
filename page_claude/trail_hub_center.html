@@ -340,6 +340,375 @@ kbd { font-family: var(--police-chiffres); border: 1px solid var(--bordure); bor
 </div>
 
 <script>
+/* SURVOL-DEBUT */
+/* ====================================================================
+   Survol 3D — Trail Master Hub Pro (logiciel de bureau et page Claude)
+   Le parcours rejoué sur le relief : compteurs, profil, photos, film.
+   Points : [lat, lon, alt, t_s, fc, dist_m, dplus_m, dmoins_m, allure_s_km]
+   Ce fichier est recopié tel quel dans page_claude/trail_hub_center.html
+   (entre les repères SURVOL-DEBUT / SURVOL-FIN) : modifier les deux.
+   ==================================================================== */
+(function () {
+  "use strict";
+  const FONDS = {
+    satellite: { tuiles: ["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"], max: 19, attrib: "© IGN – Géoplateforme" },
+    plan: { tuiles: ["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"], max: 18, attrib: "© IGN – Géoplateforme" },
+  };
+  const RELIEF = { tuiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], max: 15, attrib: "Relief : Terrain Tiles (AWS, Mapzen)" };
+  const ZONES_COUL = ["#4C8DFF", "#43A047", "#F2C230", "#E8590C", "#E5534B"];
+  const ACCENT = "#E8590C", BLEU2 = "#4CC3FF";
+  const INTRO = 2.5, PAUSE_PHOTO = 3.2, TOUR = 6, FIN = 4;
+
+  /* ---------- outils ---------- */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const vg = (v, d = 1) => v == null || !isFinite(v) ? "—" : Number(v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ent = (v) => v == null || !isFinite(v) ? "—" : Math.round(v).toLocaleString("fr-FR");
+  function hms(s) { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60; return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`; }
+  const allureTxt = (a) => a ? `${Math.floor(a / 60)}'${String(Math.round(a % 60)).padStart(2, "0")}"` : "—";
+  const lerp = (a, b, f) => a + (b - a) * f;
+  function cap(a, b) { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return (Math.atan2(y, x) / r + 360) % 360; }
+  function angleVers(prec, cible, k) { let d = ((cible - prec + 540) % 360) - 180; return (prec + d * k + 360) % 360; }
+  function webglOk() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
+
+  function indexA(pts, t) { let lo = 0, hi = pts.length - 1; if (t <= pts[0][3]) return [0, 0]; if (t >= pts[hi][3]) return [hi, 0]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m][3] <= t) lo = m; else hi = m; } const dt = pts[hi][3] - pts[lo][3]; return [lo, dt > 0 ? (t - pts[lo][3]) / dt : 0]; }
+  function pointA(pts, t) {
+    const [i, f] = indexA(pts, t), a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
+    return { i, f, lat: lerp(a[0], b[0], f), lon: lerp(a[1], b[1], f), alt: lerp(a[2], b[2], f), t, fc: a[4] || b[4], dist: lerp(a[5], b[5], f), dplus: lerp(a[6], b[6], f), dmoins: lerp(a[7], b[7], f), allure: a[8] || b[8] };
+  }
+  function pointADist(pts, d) { let i = 0; while (i < pts.length - 1 && pts[i + 1][5] < d) i++; return pts[Math.min(i + 1, pts.length - 1)]; }
+  function zoneDe(fc, z) { if (!fc || !z || !z.length) return -1; for (let k = z.length - 1; k >= 0; k--) if (fc >= z[k]) return k; return 0; }
+  function bornes(pts) { let a = 90, b = -90, c = 180, d = -180; for (const p of pts) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); } return [[c, a], [d, b]]; }
+
+  function couleurs(pts, mode, zones) {
+    if (mode === "fc" && zones && zones.length && pts.some((p) => p[4])) return pts.map((p) => p[4] ? ZONES_COUL[Math.max(0, zoneDe(p[4], zones))] : "#9DB0A6");
+    if (mode === "allure") {
+      const v = pts.map((p) => p[8]).filter(Boolean).sort((a, b) => a - b);
+      if (v.length > 10) { const lent = v[Math.floor(v.length * 0.9)], vite = v[Math.floor(v.length * 0.1)]; return pts.map((p) => { if (!p[8]) return "#9DB0A6"; const f = Math.max(0, Math.min(1, (lent - p[8]) / ((lent - vite) || 1))); return ZONES_COUL[Math.min(4, Math.floor(f * 5))]; }); }
+    }
+    if (mode === "pente" || mode === "allure" || mode === "fc") {
+      return pts.map((p, i) => { const q = pts[Math.min(i + 3, pts.length - 1)], o = pts[Math.max(i - 3, 0)], d = q[5] - o[5]; const g = d > 5 ? (q[2] - o[2]) / d * 100 : 0; return g < -10 ? "#4C8DFF" : g < -3 ? "#4CC3FF" : g < 3 ? "#43A047" : g < 10 ? "#E8590C" : "#E5534B"; });
+    }
+    return pts.map(() => ACCENT);
+  }
+  const LEGENDES = {
+    fc: [["Z1", ZONES_COUL[0]], ["Z2", ZONES_COUL[1]], ["Z3", ZONES_COUL[2]], ["Z4", ZONES_COUL[3]], ["Z5", ZONES_COUL[4]]],
+    allure: [["lent", ZONES_COUL[0]], ["", ZONES_COUL[1]], ["", ZONES_COUL[2]], ["", ZONES_COUL[3]], ["rapide", ZONES_COUL[4]]],
+    pente: [["descente raide", "#4C8DFF"], ["descente", "#4CC3FF"], ["plat", "#43A047"], ["montée", "#E8590C"], ["raide", "#E5534B"]],
+  };
+
+  /* ---------- styles ---------- */
+  const CSS = `
+  .sv{position:relative;overflow:hidden;background:#0B1410;color:#F2F5F1;font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;border-radius:12px;user-select:none}
+  .sv .sv-carte,.sv canvas.sv-2d{position:absolute;inset:0;width:100%;height:100%}
+  .sv .sv-boite{position:absolute;background:rgba(11,20,16,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.10);border-radius:12px}
+  .sv .sv-titre{left:14px;top:14px;padding:10px 14px;max-width:46%}
+  .sv .sv-titre b{display:block;font-family:Sora,"Segoe UI",sans-serif;font-size:1.15em;line-height:1.2}
+  .sv .sv-titre span{font-size:.82em;color:#B9C9C0}
+  .sv .sv-logo{display:inline-flex;align-items:center;gap:6px;font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:#FFB48A;margin-bottom:3px}
+  .sv .sv-logo i{width:14px;height:14px;border-radius:4px;background:${ACCENT};display:inline-block}
+  .sv .sv-compteurs{right:14px;top:14px;padding:8px 10px;display:grid;grid-template-columns:repeat(4,auto);gap:4px 16px}
+  .sv .sv-c{display:flex;flex-direction:column;min-width:64px}
+  .sv .sv-c small{font-size:.66em;letter-spacing:.08em;text-transform:uppercase;color:#9DB0A6}
+  .sv .sv-c b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:1.12em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sv .sv-c b i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .sv .sv-profil{left:14px;right:14px;bottom:14px;height:22%;min-height:70px;max-height:150px;padding:6px 8px}
+  .sv .sv-profil canvas{width:100%;height:100%;display:block}
+  .sv .sv-legende{margin-top:6px;font-size:.72em;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+  .sv .sv-legende:empty{display:none}
+  .sv .sv-legende i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:3px}
+  .sv .sv-photo{left:50%;top:46%;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .35s,transform .35s;padding:8px;max-width:62%;max-height:62%;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .sv .sv-photo.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .sv .sv-photo img{max-width:100%;max-height:52vh;border-radius:8px;object-fit:contain;display:block}
+  .sv .sv-photo span{font-size:.9em;text-align:center}
+  .sv .sv-fin{left:50%;top:44%;transform:translate(-50%,-50%);padding:16px 20px;min-width:min(520px,86%);opacity:0;transition:opacity .5s;pointer-events:none}
+  .sv .sv-fin.on{opacity:1}
+  .sv .sv-fin h4{margin:0 0 8px;font-family:Sora,sans-serif;font-size:1.15em}
+  .sv .sv-fin .g{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:.92em}
+  .sv .sv-fin .g b{font-family:"IBM Plex Mono",monospace}
+  .sv .sv-controles{white-space:nowrap;left:50%;transform:translateX(-50%);bottom:calc(min(max(22%,70px),150px) + 22px);padding:6px 10px;display:flex;gap:8px;align-items:center;font-size:.85em}
+  .sv .sv-controles button,.sv .sv-controles select{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
+  .sv .sv-controles input[type=range]{width:min(320px,34vw);accent-color:${ACCENT}}
+  .sv .sv-note{left:50%;bottom:calc(min(max(22%,70px),150px) + 70px);transform:translateX(-50%);max-width:70%;text-align:center;padding:5px 10px;font-size:.78em;color:#FFD9C2;display:none}
+  .sv .sv-attrib{right:6px;bottom:2px;font-size:10px;color:rgba(255,255,255,.65);position:absolute;text-shadow:0 0 3px #000}
+  .sv.export .sv-controles,.sv.export .sv-note{display:none!important}
+  .sv.vertical .sv-titre{max-width:calc(100% - 28px);right:14px}
+  .sv.vertical .sv-compteurs{left:14px;right:14px;top:auto;bottom:calc(min(max(18%,70px),260px) + 26px);grid-template-columns:repeat(4,1fr)}
+  .sv.vertical .sv-profil{height:18%;max-height:260px}
+  .sv.vertical .sv-photo{max-width:86%}
+  .sv.placement .sv-carte,.sv.placement canvas.sv-2d{cursor:crosshair}`;
+  function injecterCss() { if (document.getElementById("sv-css")) return; const s = document.createElement("style"); s.id = "sv-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+  /* ====================================================================
+     Instance
+     ==================================================================== */
+  function creer(conteneur, donnees, options = {}) {
+    injecterCss();
+    const pts = donnees.pts, second = donnees.second ? donnees.second.pts : null;
+    const opt = Object.assign({ fond: "satellite", relief: true, couleur: "fc", camera: "poursuite", vitesse: 60, leger: false, logo: true, titre: "", dureeCible: null, exageration: 1.4, force2d: false }, options);
+    const T = pts[pts.length - 1][3], T2 = second ? second[second.length - 1][3] : 0, Tmax = Math.max(T, T2);
+    const photos = (donnees.photos || []).filter((p) => p.idx != null).map((p) => ({ ...p, t: pts[Math.min(p.idx, pts.length - 1)][3] })).sort((a, b) => a.t - b.t);
+    const el = document.createElement("div");
+    el.className = "sv";
+    el.style.width = "100%"; el.style.height = "100%";
+    conteneur.innerHTML = ""; conteneur.appendChild(el);
+    el.innerHTML = `<div class="sv-carte"></div>
+      <div class="sv-boite sv-titre"></div>
+      <div class="sv-boite sv-compteurs"></div>
+      <div class="sv-boite sv-profil"><canvas></canvas></div>
+      <div class="sv-boite sv-photo"><img alt=""><span></span></div>
+      <div class="sv-boite sv-fin"></div>
+      <div class="sv-boite sv-controles"><button type="button" data-a="lecture" aria-label="Lecture">▶</button><input type="range" min="0" max="1000" value="0" aria-label="Avancer dans le film"><span class="sv-temps">0:00</span><select aria-label="Vitesse">${[10, 30, 60, 120, 200].map((v) => `<option value="${v}">×${v}</option>`).join("")}<option value="film">durée film</option></select></div>
+      <div class="sv-boite sv-note"></div><div class="sv-attrib"></div>`;
+    const $ = (s) => el.querySelector(s);
+    const etat = { tf: 0, lecture: false, dernier: 0, map: null, mode2d: false, cap: null, pret: 0, placement: null, erreursTuiles: 0, detruit: false };
+
+    /* ---------- chronologie du film ---------- */
+    let chrono;
+    function calculerChrono() {
+      const pauses = photos.length * PAUSE_PHOTO;
+      let v = opt.vitesse;
+      if (opt.dureeCible) { const reste = Math.max(4, opt.dureeCible - INTRO - TOUR - FIN - pauses); v = Tmax / reste; }
+      const course = Tmax / v, evts = [];
+      let decal = INTRO;
+      for (const p of photos) { evts.push({ debut: INTRO + p.t / v + (decal - INTRO), photo: p }); decal += PAUSE_PHOTO; }
+      chrono = { v, course, evts, total: INTRO + course + pauses + TOUR + FIN };
+    }
+    function phaseA(tf) {
+      if (tf < INTRO) return { phase: "intro", k: tf / INTRO, tc: 0 };
+      let x = tf - INTRO, pausesAvant = 0;
+      for (const e of chrono.evts) {
+        if (tf >= e.debut && tf < e.debut + PAUSE_PHOTO) return { phase: "photo", photo: e.photo, k: (tf - e.debut) / PAUSE_PHOTO, tc: e.photo.t };
+        if (tf >= e.debut + PAUSE_PHOTO) pausesAvant += PAUSE_PHOTO;
+      }
+      const tc = (x - pausesAvant) * chrono.v;
+      if (tc < Tmax) return { phase: "course", tc };
+      const apres = tf - (INTRO + chrono.course + photos.length * PAUSE_PHOTO);
+      if (apres < TOUR) return { phase: "tour", k: apres / TOUR, tc: Tmax };
+      return { phase: "fin", k: Math.min(1, (apres - TOUR) / FIN), tc: Tmax };
+    }
+
+    /* ---------- textes fixes ---------- */
+    function rendreTitre() {
+      $(".sv-titre").innerHTML = `${opt.logo ? `<div class="sv-logo"><i></i>Trail Hub · Survol 3D</div>` : ""}<b>${esc(opt.titre || donnees.titre)}</b><span>${esc([donnees.date, donnees.type].filter(Boolean).join(" · "))}${donnees.temps_estime ? " · temps estimé" : ""}${second ? ` · face à ${esc(donnees.second.date || donnees.second.titre)}` : ""}</span><div class="sv-legende"></div>`;
+      const lg = LEGENDES[opt.couleur];
+      $(".sv-legende").innerHTML = second ? `<span><i style="background:${ACCENT}"></i>${esc(donnees.date || "passage 1")}</span><span><i style="background:${BLEU2}"></i>${esc(donnees.second.date || "passage 2")}</span>` : lg ? lg.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join("") : "";
+      $(".sv-attrib").textContent = etat.mode2d ? "Vue 2D" : `${FONDS[opt.fond].attrib}${opt.relief && !opt.leger ? " · " + RELIEF.attrib : ""}`;
+    }
+    function rendreFin() {
+      const s = donnees.stats || {};
+      const l = [["Distance", `${vg(s.distance_km, 1)} km`], ["Temps", hms(s.duree_s)], ["D+ / D−", `+${ent(s.dplus_m)} / −${ent(s.dmoins_m)} m`],
+        ["Point haut", s.point_haut ? `${ent(s.point_haut.alt)} m (km ${vg(s.point_haut.km, 1)})` : "—"], ["Point bas", s.point_bas ? `${ent(s.point_bas.alt)} m` : "—"],
+        ["Plus longue montée", s.plus_longue_montee ? `+${ent(s.plus_longue_montee.gain_m)} m sur ${vg(s.plus_longue_montee.longueur_km, 1)} km` : "—"],
+        ["FC max", s.fc_max ? `${s.fc_max.bpm} bpm (km ${vg(s.fc_max.km, 1)})` : "—"], ["Km le plus rapide", s.km_le_plus_rapide ? `${hms(s.km_le_plus_rapide.secondes)} (km ${s.km_le_plus_rapide.km})` : "—"]];
+      if (second) { const s2 = donnees.second.stats || {}; l.push(["Passage 2", hms(s2.duree_s)], ["Écart", `${(s.duree_s || 0) <= (s2.duree_s || 0) ? "passage 1" : "passage 2"} de ${hms(Math.abs((s.duree_s || 0) - (s2.duree_s || 0)))}`]); }
+      $(".sv-fin").innerHTML = `<h4>${esc(opt.titre || donnees.titre)}</h4><div class="g">${l.map(([a, b]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`).join("")}</div>`;
+    }
+
+    /* ---------- compteurs et profil ---------- */
+    function rendreCompteurs(p, p2) {
+      const z = zoneDe(p.fc, donnees.zones);
+      const c = [["Temps", hms(p.t)], ["Distance", `${vg(p.dist / 1000, 2)} km`], ["Altitude", `${ent(p.alt)} m`], ["Allure", allureTxt(p.allure)],
+        ["D+", `+${ent(p.dplus)} m`], ["D−", `−${ent(p.dmoins)} m`], ["FC", p.fc ? `${z >= 0 ? `<i style="background:${ZONES_COUL[z]}"></i>` : ""}${p.fc}` : "—"]];
+      if (p2) { const ec = p2.dist - p.dist; c.push(["Passage 2", `${ec >= 0 ? "+" : "−"}${ent(Math.abs(ec))} m`]); }
+      else c.push(["Zone", z >= 0 ? `Z${z + 1}` : "—"]);
+      $(".sv-compteurs").innerHTML = c.map(([a, b]) => `<div class="sv-c"><small>${a}</small><b>${b}</b></div>`).join("");
+    }
+    const cv = $(".sv-profil canvas");
+    function rendreProfil(p) {
+      const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(50, r.width), h = Math.max(30, r.height);
+      if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      const D = pts[pts.length - 1][5] || 1; let mn = Infinity, mx = -Infinity; for (const q of pts) { mn = Math.min(mn, q[2]); mx = Math.max(mx, q[2]); }
+      const X = (d) => d / D * w, Y = (a) => h - 4 - (a - mn) / ((mx - mn) || 1) * (h - 14);
+      const tracer = (jusqua, fill, stroke) => { g.beginPath(); g.moveTo(0, h); for (const q of pts) { if (q[5] > jusqua) break; g.lineTo(X(q[5]), Y(q[2])); } g.lineTo(X(Math.min(jusqua, D)), Y(p && jusqua < D ? p.alt : pts[pts.length - 1][2])); g.lineTo(X(Math.min(jusqua, D)), h); g.closePath(); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); } };
+      tracer(D, "rgba(255,255,255,.14)", "rgba(255,255,255,.35)");
+      if (p) tracer(p.dist, "rgba(232,89,12,.55)", ACCENT);
+      g.fillStyle = "#fff"; for (const ph of photos) { const q = pts[ph.idx]; g.beginPath(); g.arc(X(q[5]), Y(q[2]) - 6, 3, 0, 7); g.fill(); }
+      if (p) { g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(p.dist), 0); g.lineTo(X(p.dist), h); g.stroke(); }
+      g.fillStyle = "#B9C9C0"; g.font = "11px system-ui"; g.fillText(`${ent(mx)} m`, 4, 11); g.fillText(`${ent(mn)} m`, 4, h - 6); g.textAlign = "right"; g.fillText(`${vg(D / 1000, 1)} km`, w - 4, h - 6); g.textAlign = "left";
+    }
+
+    /* ---------- carte MapLibre (3D) ---------- */
+    const cols = couleurs(pts, opt.couleur, donnees.zones);
+    function featuresCouleur() {
+      const f = []; const pas = Math.max(1, Math.floor(pts.length / 600));
+      for (let i = 0; i < pts.length - 1; i += pas) { const j = Math.min(i + pas, pts.length - 1); f.push({ type: "Feature", properties: { c: cols[i] }, geometry: { type: "LineString", coordinates: pts.slice(i, j + 1).map((q) => [q[1], q[0]]) } }); }
+      return { type: "FeatureCollection", features: f };
+    }
+    const lc = (list) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: list.map((q) => [q[1], q[0]]) } });
+    const pt = (lat, lon) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [lon, lat] } });
+    function styleCarte() {
+      const fond = FONDS[opt.fond] || FONDS.satellite;
+      const s = { version: 8, sources: { fond: { type: "raster", tiles: fond.tuiles, tileSize: 256, maxzoom: fond.max } }, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0B1410" } }, { id: "fond", type: "raster", source: "fond", paint: opt.fond === "satellite" ? { "raster-saturation": -0.1, "raster-contrast": 0.05 } : {} }] };
+      if (opt.relief && !opt.leger) s.sources.relief = { type: "raster-dem", tiles: RELIEF.tuiles, tileSize: 256, maxzoom: RELIEF.max, encoding: "terrarium" };
+      return s;
+    }
+    let cameraVue = null;
+    function construireCarte() {
+      const map = new maplibregl.Map({ container: $(".sv-carte"), style: styleCarte(), bounds: bornes(pts), fitBoundsOptions: { padding: 60 }, pitch: 0, attributionControl: false, preserveDrawingBuffer: true, interactive: true, fadeDuration: 0, maxPitch: 75 });
+      etat.map = map;
+      map.on("error", (e) => { etat.erreursTuiles++; if (etat.erreursTuiles === 4) note("Relief ou fond de carte indisponible (pas d'Internet ?) : le parcours reste affiché."); });
+      map.on("load", () => {
+        if (map.getSource("relief")) { map.setTerrain({ source: "relief", exaggeration: opt.exageration }); try { map.setSky?.({ "sky-color": "#9cc3e6", "horizon-color": "#e9dccb", "fog-color": "#c9d6df", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.5 }); } catch (e) {} }
+        map.addSource("trace", { type: "geojson", data: featuresCouleur() });
+        map.addSource("fait", { type: "geojson", data: lc(pts.slice(0, 1)) });
+        map.addSource("point", { type: "geojson", data: pt(pts[0][0], pts[0][1]) });
+        map.addSource("photos", { type: "geojson", data: { type: "FeatureCollection", features: photos.map((p) => pt(pts[p.idx][0], pts[p.idx][1])) } });
+        map.addLayer({ id: "trace-halo", type: "line", source: "trace", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#000", "line-opacity": 0.35, "line-width": 8 } });
+        map.addLayer({ id: "trace", type: "line", source: "trace", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ["get", "c"], "line-width": 4.5, "line-opacity": 0.55 } });
+        map.addLayer({ id: "fait", type: "line", source: "fait", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#FFFFFF", "line-width": 2.2, "line-opacity": 0.9 } });
+        if (second) {
+          map.addSource("trace2", { type: "geojson", data: lc(second) });
+          map.addSource("point2", { type: "geojson", data: pt(second[0][0], second[0][1]) });
+          map.addLayer({ id: "trace2", type: "line", source: "trace2", paint: { "line-color": BLEU2, "line-width": 3, "line-opacity": 0.6, "line-dasharray": [2, 1.5] } });
+          map.addLayer({ id: "point2", type: "circle", source: "point2", paint: { "circle-radius": 8, "circle-color": BLEU2, "circle-stroke-color": "#fff", "circle-stroke-width": 2.5, "circle-pitch-alignment": "map" } });
+        }
+        map.addLayer({ id: "photos", type: "circle", source: "photos", paint: { "circle-radius": 6, "circle-color": "#fff", "circle-stroke-color": ACCENT, "circle-stroke-width": 3 } });
+        map.addLayer({ id: "point", type: "circle", source: "point", paint: { "circle-radius": 9, "circle-color": ACCENT, "circle-stroke-color": "#fff", "circle-stroke-width": 3, "circle-pitch-alignment": "map" } });
+        cameraVue = map.cameraForBounds(bornes(pts), { padding: 70 }) || { center: map.getCenter(), zoom: map.getZoom() };
+        etat.charge = true;
+        rendre();
+      });
+      map.on("click", (e) => { if (etat.placement != null && opt.surPlacement) { opt.surPlacement(etat.placement, e.lngLat.lat, e.lngLat.lng); etat.placement = null; el.classList.remove("placement"); } });
+      map.on("dragstart", () => { etat.manuel = true; });
+    }
+    function cameraCarte(ph, p) {
+      const map = etat.map; if (!map || !etat.charge || !cameraVue) return;
+      const centreVue = cameraVue.center, zVue = cameraVue.zoom;
+      const zPours = opt.leger ? 14.2 : 14.6, pitchP = opt.leger ? 50 : 62;
+      const avant = pointADist(pts, p.dist + 260), cible = cap([p.lat, p.lon], [avant[0], avant[1]]);
+      etat.cap = etat.cap == null ? cible : angleVers(etat.cap, cible, 0.06);
+      if (ph.phase === "intro") {
+        const k = ph.k * ph.k * (3 - 2 * ph.k);
+        if (opt.camera === "dessus") { map.jumpTo({ center: centreVue, zoom: zVue, pitch: 0, bearing: 0 }); return; }
+        map.jumpTo({ center: [lerp(centreVue.lng ?? centreVue[0], p.lon, k), lerp(centreVue.lat ?? centreVue[1], p.lat, k)], zoom: lerp(zVue, zPours, k), pitch: lerp(20, pitchP, k), bearing: lerp(0, etat.cap, k) }); return;
+      }
+      if (ph.phase === "tour" || ph.phase === "fin") {
+        const k = ph.phase === "tour" ? ph.k : 1, ang = (etat.capFin ?? (etat.capFin = etat.cap || 0)) + 360 * (k * k * (3 - 2 * k));
+        map.jumpTo({ center: centreVue, zoom: zVue - (opt.camera === "dessus" ? 0 : 0.2), pitch: opt.camera === "dessus" ? 0 : 55, bearing: opt.camera === "dessus" ? 0 : ang % 360 }); return;
+      }
+      etat.capFin = null;
+      if (opt.camera === "dessus") { map.jumpTo({ center: centreVue, zoom: zVue, pitch: 0, bearing: 0 }); return; }
+      const z = ph.phase === "photo" ? zPours + 0.4 : zPours;
+      map.jumpTo({ center: [p.lon, p.lat], zoom: z, pitch: pitchP, bearing: etat.cap });
+    }
+    function majCarte(p, p2) {
+      const map = etat.map; if (!map || !etat.charge) return;
+      const fait = pts.slice(0, p.i + 1); fait.push([p.lat, p.lon]);
+      map.getSource("fait").setData(lc(fait.length > 1 ? fait : [pts[0], pts[0]]));
+      map.getSource("point").setData(pt(p.lat, p.lon));
+      if (p2 && map.getSource("point2")) map.getSource("point2").setData(pt(p2.lat, p2.lon));
+    }
+
+    /* ---------- rendu 2D (sans WebGL, ou mode léger sans carte) ---------- */
+    let c2 = null, proj = null;
+    function construire2d() {
+      etat.mode2d = true;
+      c2 = document.createElement("canvas"); c2.className = "sv-2d"; $(".sv-carte").replaceWith(c2);
+      c2.addEventListener("click", (e) => { if (etat.placement != null && opt.surPlacement && proj) { const r = c2.getBoundingClientRect(); const [lat, lon] = proj.inv(e.clientX - r.left, e.clientY - r.top); opt.surPlacement(etat.placement, lat, lon); etat.placement = null; el.classList.remove("placement"); } });
+      note("Vue 2D : la 3D demande WebGL (carte graphique) et Internet pour le relief.");
+    }
+    function rendre2d(p, p2) {
+      const r = c2.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(100, r.width), h = Math.max(100, r.height);
+      if (c2.width !== Math.round(w * dpr) || c2.height !== Math.round(h * dpr)) { c2.width = Math.round(w * dpr); c2.height = Math.round(h * dpr); proj = null; }
+      const g = c2.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!proj) {
+        const [[lo0, la0], [lo1, la1]] = bornes(pts.concat(second || [])), kx = Math.cos((la0 + la1) / 2 * Math.PI / 180);
+        const haut = el.classList.contains("vertical") ? 0.36 : 0.18, bas = el.classList.contains("vertical") ? 0.30 : 0.30;
+        const zw = w * 0.86, zh = h * (1 - haut - bas), s = Math.min(zw / (((lo1 - lo0) * kx) || 1e-6), zh / ((la1 - la0) || 1e-6));
+        const ox = (w - (lo1 - lo0) * kx * s) / 2, oy = h * haut + (zh - (la1 - la0) * s) / 2;
+        proj = { f: (lat, lon) => [ox + (lon - lo0) * kx * s, oy + (la1 - lat) * s], inv: (x, y) => [la1 - (y - oy) / s, lo0 + (x - ox) / (kx * s)] };
+      }
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#13261E"); gr.addColorStop(1, "#0B1410"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "rgba(255,255,255,.04)"; g.lineWidth = 1; for (let x = 0; x < w; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      g.lineCap = "round"; g.lineJoin = "round";
+      const ligne = (list, c, lw, a = 1) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); list.forEach((q, i) => { const [x, y] = proj.f(q[0], q[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.globalAlpha = 1; };
+      ligne(pts, "#000", 8, 0.35);
+      for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = proj.f(pts[i][0], pts[i][1]), [x1, y1] = proj.f(pts[i + 1][0], pts[i + 1][1]); g.strokeStyle = cols[i]; g.lineWidth = 4.5; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+      g.globalAlpha = 1;
+      if (second) ligne(second, BLEU2, 3, 0.6);
+      ligne(pts.slice(0, p.i + 1).concat([[p.lat, p.lon]]), "#fff", 2.4, 0.95);
+      for (const ph of photos) { const [x, y] = proj.f(pts[ph.idx][0], pts[ph.idx][1]); g.fillStyle = "#fff"; g.strokeStyle = ACCENT; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); }
+      const rond = (lat, lon, c) => { const [x, y] = proj.f(lat, lon); g.fillStyle = c; g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); g.stroke(); };
+      if (p2) rond(p2.lat, p2.lon, BLEU2);
+      rond(p.lat, p.lon, ACCENT);
+    }
+
+    /* ---------- rendu d'une image ---------- */
+    let photoAffichee = null;
+    function rendre() {
+      if (etat.detruit) return;
+      const ph = phaseA(etat.tf), p = pointA(pts, Math.min(ph.tc, T)), p2 = second ? pointA(second, Math.min(ph.tc, T2)) : null;
+      rendreCompteurs(p, p2); rendreProfil(p);
+      if (etat.mode2d) rendre2d(p, p2); else { majCarte(p, p2); if (!etat.manuel || etat.export) cameraCarte(ph, p); }
+      const bp = $(".sv-photo");
+      if (ph.phase === "photo" && ph.k > 0.04 && ph.k < 0.94) { if (photoAffichee !== ph.photo) { photoAffichee = ph.photo; bp.querySelector("img").src = ph.photo.url; bp.querySelector("span").textContent = ph.photo.legende || ""; } bp.classList.add("on"); }
+      else bp.classList.remove("on");
+      $(".sv-fin").classList.toggle("on", ph.phase === "fin");
+      const ctl = $(".sv-controles input"); if (ctl && !etat.glisse) ctl.value = Math.round(etat.tf / chrono.total * 1000);
+      $(".sv-temps").textContent = `${hms(etat.tf)} / ${hms(chrono.total)}`;
+      $("[data-a=lecture]").textContent = etat.lecture ? "❚❚" : "▶";
+    }
+    function boucle(ts) {
+      if (etat.detruit) return;
+      if (etat.lecture) {
+        const dt = etat.dernier ? Math.min(0.1, (ts - etat.dernier) / 1000) : 0; etat.dernier = ts;
+        etat.tf += dt; if (etat.tf >= chrono.total) { etat.tf = chrono.total; etat.lecture = false; }
+        rendre();
+      } else etat.dernier = 0;
+      requestAnimationFrame(boucle);
+    }
+    function note(t) { const n = $(".sv-note"); n.textContent = t; n.style.display = t ? "block" : "none"; clearTimeout(etat.minuteNote); if (t) etat.minuteNote = setTimeout(() => { n.style.display = "none"; }, 7000); }
+
+    /* ---------- commandes ---------- */
+    $("[data-a=lecture]").onclick = () => { if (etat.tf >= chrono.total) etat.tf = 0; etat.lecture = !etat.lecture; etat.manuel = false; rendre(); };
+    const curseur = $(".sv-controles input");
+    curseur.oninput = () => { etat.glisse = true; etat.tf = curseur.value / 1000 * chrono.total; etat.manuel = false; rendre(); };
+    curseur.onchange = () => { etat.glisse = false; };
+    const selV = $(".sv-controles select");
+    selV.value = opt.dureeCible ? "film" : String(opt.vitesse);
+    if (selV.value === "") selV.value = "60";
+    selV.onchange = () => { const k = etat.tf / chrono.total; if (selV.value === "film") { opt.dureeCible = opt.dureeCible || 60; } else { opt.dureeCible = null; opt.vitesse = +selV.value; } calculerChrono(); etat.tf = k * chrono.total; rendre(); };
+
+    /* ---------- démarrage ---------- */
+    el.classList.toggle("vertical", conteneur.clientHeight > conteneur.clientWidth);
+    calculerChrono(); rendreTitre(); rendreFin();
+    const peut3d = !opt.force2d && typeof window.maplibregl !== "undefined" && webglOk();
+    if (peut3d) {
+      try { construireCarte(); } catch (e) { construire2d(); }
+      /* la carte ne démarre pas (navigateur qui refuse ses tâches de fond, par exemple) : vue 2D */
+      setTimeout(() => { if (!etat.detruit && !etat.mode2d && !etat.charge) { try { etat.map.remove(); } catch (e) {} etat.map = null; construire2d(); rendreTitre(); rendre(); } }, 10000);
+    } else construire2d();
+    rendreTitre(); rendre(); requestAnimationFrame(boucle);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { el.classList.toggle("vertical", el.clientHeight > el.clientWidth); proj = null; etat.map?.resize(); rendre(); }) : null;
+    ro?.observe(el);
+
+    return {
+      lecture() { etat.lecture = true; etat.manuel = false; },
+      pause() { etat.lecture = false; rendre(); },
+      duree: () => chrono.total,
+      vitesse: () => chrono.v,
+      mode: () => etat.mode2d ? "2d" : "3d",
+      allerA(tf) { etat.tf = Math.max(0, Math.min(chrono.total, tf)); rendre(); },
+      placer(id) { etat.placement = id; el.classList.add("placement"); note("Clique sur la carte à l'endroit où la photo a été prise."); setTimeout(() => note(""), 4000); },
+      modeExport(on, dureeCible) { etat.export = on; el.classList.toggle("export", !!on); el.style.fontSize = on ? `${Math.round(el.clientHeight > el.clientWidth ? el.clientWidth / 34 : el.clientWidth / 88)}px` : ""; etat.lecture = false; if (dureeCible) { opt.dureeCible = dureeCible; calculerChrono(); } if (etat.map) { const i = etat.map; ["dragPan", "scrollZoom", "dragRotate", "touchZoomRotate", "doubleClickZoom", "keyboard"].forEach((h) => on ? i[h]?.disable() : i[h]?.enable()); } rendre(); },
+      /* image prête pour la capture : carte immobile (tuiles chargées) et photo décodée */
+      preparerImage(tf) {
+        this.allerA(tf);
+        const ph = phaseA(etat.tf);
+        const attPhoto = ph.phase === "photo" ? ($(".sv-photo img").decode?.().catch(() => {}) || Promise.resolve()) : Promise.resolve();
+        const attCarte = etat.mode2d || !etat.map || etat.erreursTuiles > 30 ? Promise.resolve() : new Promise((ok) => { let fini = false; const f = () => { if (!fini) { fini = true; ok(); } }; etat.map.once("idle", f); etat.map.triggerRepaint(); setTimeout(f, 1500); });
+        return Promise.all([attPhoto, attCarte]).then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+      },
+      pret: () => !etat.map || !!etat.charge,
+      detruire() { etat.detruit = true; ro?.disconnect(); try { etat.map?.remove(); } catch (e) {} conteneur.innerHTML = ""; },
+    };
+  }
+  window.Survol = { creer, pointA, couleurs, version: "1.0" };
+})();
+/* SURVOL-FIN */
+</script>
+<script>
 "use strict";
 /* ================================================================
    Trail Hub Center — page de consultation (mode réduit)
@@ -821,6 +1190,7 @@ const ICONES = {   /* jeu d'icônes v109 : trait 1,8 sur grille 24, comme le log
   jourcourse: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M18.5 6.5l1.5-1.5"/>',
   blessures: '<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="M11 11h.01M13 13h.01M13 11h.01M11 13h.01"/>',
   fractionne: '<path d="M3 18h3V9h3v9h3V5h3v13h3v-6h3"/>',
+  survol: '<path d="M2.5 20l6-9 4 5 3-4 6 8z"/><circle cx="15" cy="5" r="2.5"/><path d="M4 8c2-2 5-3 8-2"/>',
   duel: '<path d="M4 18c3-8 6-8 8-4s5 4 8-4"/><path d="M4 12c3-6 6-6 8-3s5 3 8-3" opacity=".55"/>',
   materiel: '<path d="M3 16.5c3.5 0 5-1.5 6.5-4.5l1.3-2.5 3 2c1.5 1 3.5 1.7 7.2 2v3H3z"/><path d="M3 19.5h18"/>',
   nutrition: '<path d="M9 3h6M9.5 3v3.3l-2.8 4A4.5 4.5 0 0 0 6 12.8V18a2.5 2.5 0 0 0 2.5 2.5h7A2.5 2.5 0 0 0 18 18v-5.2a4.5 4.5 0 0 0-.7-2.5l-2.8-4V3"/><path d="M6.3 13.5h11.4"/>',
@@ -837,10 +1207,10 @@ const ICONES = {   /* jeu d'icônes v109 : trait 1,8 sur grille 24, comme le log
 const RUBRIQUES = [
   ["aujourdhui", "Aujourd'hui", "Aujourd'hui"], ["fil", "Fil d'activité", "Fil"], ["connecteurs", "Connecteurs en direct", "Connect."], ["sorties", "Sorties", "Sorties"], ["forme", "Forme et charge", "Forme"],
   ["sante", "Poids et sommeil", "Santé"], ["courses", "Courses et objectifs", "Courses"], ["jourcourse", "Jour de course", "Jour J"], ["blessures", "Blessures et soins", "Blessures"],
-  ["fractionne", "Fractionné", "Fractionné"], ["duel", "Duel de sorties", "Duel"], ["materiel", "Matériel", "Matériel"], ["nutrition", "Nutrition de course", "Nutrition"], ["defis", "Défis en famille", "Défis"], ["club", "Club", "Club"], ["calendrier", "Calendrier des courses", "Calendrier"], ["organisation", "Organisation", "Organisation"], ["annuaire", "Annuaire trail", "Annuaire"], ["bibliotheque", "Bibliothèque trail", "Livres"], ["analyse", "Analyse", "Analyse"], ["actualites", "Actualités du trail", "Actus"], ["coach", "Demander à Claude", "Claude"],
+  ["fractionne", "Fractionné", "Fractionné"], ["duel", "Duel de sorties", "Duel"], ["survol", "Survol 3D", "3D"], ["materiel", "Matériel", "Matériel"], ["nutrition", "Nutrition de course", "Nutrition"], ["defis", "Défis en famille", "Défis"], ["club", "Club", "Club"], ["calendrier", "Calendrier des courses", "Calendrier"], ["organisation", "Organisation", "Organisation"], ["annuaire", "Annuaire trail", "Annuaire"], ["bibliotheque", "Bibliothèque trail", "Livres"], ["analyse", "Analyse", "Analyse"], ["actualites", "Actualités du trail", "Actus"], ["coach", "Demander à Claude", "Claude"],
 ];
 const icone = (k, t = 18) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[k] || ""}</g></svg>`;
-const MODULE_DE_RUBRIQUE = { connecteurs: "connecteurs", defis: "defis_famille", duel: "entrainement", jourcourse: "courses", sante: "suivi", blessures: "suivi", materiel: "suivi", courses: "courses", nutrition: "nutrition", fractionne: "fractionne", club: "club", annuaire: "annuaire", bibliotheque: "bibliotheque", calendrier: "calendrier", organisation: "organisation", analyse: "analyse", actualites: "actualites" };
+const MODULE_DE_RUBRIQUE = { connecteurs: "connecteurs", defis: "defis_famille", duel: "entrainement", survol: "entrainement", jourcourse: "courses", sante: "suivi", blessures: "suivi", materiel: "suivi", courses: "courses", nutrition: "nutrition", fractionne: "fractionne", club: "club", annuaire: "annuaire", bibliotheque: "bibliotheque", calendrier: "calendrier", organisation: "organisation", analyse: "analyse", actualites: "actualites" };
 /* le club est éteint par défaut : visible sur l'exemple, ou si le module est allumé dans le logiciel */
 function rubriqueVisible(k) { const m = MODULE_DE_RUBRIQUE[k]; if (m === "club" || m === "organisation") return etat.source === "exemple" || etat.modules[m] === true; if (m === "club") return etat.source === "exemple" || etat.modules.club === true; return !m || etat.modules[m] !== false; }
 function rubriqueCourante() { const h = location.hash.replace("#", ""); return RUBRIQUES.some((r) => r[0] === h) && rubriqueVisible(h) ? h : (h === "ouvrir" ? "ouvrir" : "aujourdhui"); }
@@ -3679,6 +4049,8 @@ function vueJourCourse() {
     <div class="carte"><header><h3>Playlist de course</h3><span class="etat neutre">Spotify</span></header>
       <p class="petit discret">Une playlist funk et disco 80-90 de la durée visée${h ? ` (${duree(h * 3600)})` : ""}, créée sur ton compte Spotify (Premium nécessaire).</p>
       <div><button class="bouton principal" type="button" id="jc-playlist" ${h ? "" : "disabled"}>🎵 Créer la playlist</button></div><p class="petit" id="jc-etat" aria-live="polite"></p></div>
+    <div class="carte"><header><h3>Survol 3D du parcours</h3></header><p class="petit discret">Choisis le GPX de la course : le parcours est rejoué sur le relief, au rythme de ta durée visée, pour repérer les montées.</p>
+      <div><label class="bouton" style="cursor:pointer">🏔️ Choisir le GPX de la course<input type="file" id="jc-gpx" accept=".gpx" hidden></label></div></div>
   </section>`;
 }
 function brancherJourCourse() {
@@ -3692,6 +4064,8 @@ function brancherJourCourse() {
     const tot = document.querySelectorAll("input[data-sac]").length, ok = document.querySelectorAll("input[data-sac]:checked").length;
     const e = $("#sac-compte"); e.textContent = `${ok}/${tot}`; e.className = `etat ${ok === tot ? "vert" : "neutre"}`;
   });
+  const g = $("#jc-gpx");
+  if (g) g.onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const x = lireGpx(await f.text(), f.name); if (!x) return; const [hv] = dureeViseeH(c); if (hv && x.temps_estime) { const p = preparerSurvol(x.pts.map((q) => q.slice(0, 3)), hv * 3600 / ((x.stats.distance_km || 1) + (x.stats.dplus_m || 0) / 100)); if (p) { x.pts = p.pts; x.stats = statsSurvol(p.pts); } } x.titre = c.nom; etat.survol = { gpx: x }; location.hash = "survol"; };
   const b = $("#jc-playlist");
   if (b) b.onclick = async () => {
     const [h] = dureeViseeH(c), et = $("#jc-etat"), min = Math.round(h * 60);
@@ -3748,7 +4122,7 @@ function vueDuel() {
   return `<section class="vue">
     <div class="entete-vue"><h2>Duel de sorties</h2><p>Deux passages sur le même parcours, comparés portion par portion : où tu as gagné ou perdu du temps.</p></div>
     ${paires.length ? `<div class="carte"><header><h3>Même parcours trouvés</h3></header><div class="puces">${paires.map(([x, y]) => `<button type="button" class="puce" data-paire="${x.id},${y.id}" aria-pressed="${x.id === etat.duel.a && y.id === etat.duel.b}">${esc(x.nom || "Sortie")} · ${esc(fmtJourCourt(y._date))} / ${esc(fmtJourCourt(x._date))}</button>`).join("")}</div></div>` : ""}
-    <div class="carte"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="etiquette">A</span><select id="duel-a" style="${s}">${opt(etat.duel.a)}</select><span class="etiquette">B</span><select id="duel-b" style="${s}">${opt(etat.duel.b)}</select></div>
+    <div class="carte"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="etiquette">A</span><select id="duel-a" style="${s}">${opt(etat.duel.a)}</select><span class="etiquette">B</span><select id="duel-b" style="${s}">${opt(etat.duel.b)}</select>${A && B && A.id !== B.id ? `<button class="bouton principal" type="button" id="duel-3d">🏔️ Voir en 3D</button>` : ""}</div>
       ${!avec.length ? `<p class="vide">Aucune sortie avec tracé GPS dans cette base.</p>` : !cmp ? `<p class="vide">Ces deux sorties n'ont pas de temps de passage exploitable.</p>` : `
       ${cmp.meme ? "" : `<p class="petit"><span class="etat orange">Parcours différents</span> Le départ ou la distance ne correspondent pas : la comparaison reste indicative.</p>`}
       ${(() => { const e = cmp.rows[cmp.rows.length - 1].cumA - cmp.rows[cmp.rows.length - 1].cumB; return `<p style="margin:0"><b>${e < 0 ? "A" : "B"}</b> est plus rapide de <b class="chiffre">${dureeCourte(Math.abs(e))}</b> sur ${virgule(cmp.L / 1000, 1)} km.</p>`; })()}
@@ -3761,6 +4135,7 @@ function vueDuel() {
 function brancherDuel() {
   const go = () => { etat.duel = { a: +$("#duel-a").value, b: +$("#duel-b").value }; rendreTout(); };
   const a = $("#duel-a"), b = $("#duel-b"); if (a) a.onchange = go; if (b) b.onchange = go;
+  const d3 = $("#duel-3d"); if (d3) d3.onclick = () => { etat.survol = { duel: [etat.duel.a, etat.duel.b] }; location.hash = "survol"; };
   document.querySelectorAll("[data-paire]").forEach((x) => x.onclick = () => { const [p, q] = x.dataset.paire.split(",").map(Number); etat.duel = { a: p, b: q }; rendreTout(); });
 }
 
@@ -3778,8 +4153,9 @@ function tiroirSortie(id) {
     <div class="grille g2" style="grid-template-columns:1fr 1fr">${[["Distance", virgule(nb(a.distance), 1) + " km"], ["Dénivelé", nb(a.denivele) ? "+" + entier(a.denivele) + " m" : "—"], ["Durée", duree(a.duree)], ["Allure", allure(nb(a.duree), nb(a.distance))], ["FC moyenne", nb(a.frequence_cardiaque_moyenne) ? entier(a.frequence_cardiaque_moyenne) + " bpm" : "—"], ["Calories", nb(a.calories) ? entier(a.calories) : "—"]].map(([e, v]) => `<div class="composante">${e}<br><b>${v}</b></div>`).join("")}</div>
     ${prof}
     ${an ? `<div class="carte" style="padding:10px"><span class="etiquette">Analyse</span><p class="petit" style="margin:0">${esc(String(an).slice(0, 600))}${String(an).length > 600 ? "…" : ""}</p></div>` : ""}
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bouton principal" type="button" id="tiroir-fiche">Fiche complète</button>${t ? `<button class="bouton" type="button" id="tiroir-duel">Comparer (duel)</button>` : ""}</div>`);
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bouton principal" type="button" id="tiroir-fiche">Fiche complète</button>${t ? `<button class="bouton" type="button" id="tiroir-survol">🏔️ Survol 3D</button><button class="bouton" type="button" id="tiroir-duel">Comparer (duel)</button>` : ""}</div>`);
   $("#tiroir-fiche").onclick = () => { fermerTiroir(); etat.sortieChoisie = id; if (location.hash === "#sorties") rendreTout(); else location.hash = "sorties"; };
+  const sv = $("#tiroir-survol"); if (sv) sv.onclick = () => { fermerTiroir(); etat.survol = { id }; if (location.hash === "#survol") rendreTout(); else location.hash = "survol"; };
   const du = $("#tiroir-duel"); if (du) du.onclick = () => { fermerTiroir(); etat.duel = { a: id, b: (etat.duel?.b && etat.duel.b !== id) ? etat.duel.b : etat.donnees.activites.find((x) => x.id !== id && etat.donnees.traces.has(x.id))?.id }; if (location.hash === "#duel") rendreTout(); else location.hash = "duel"; };
 }
 
@@ -3913,13 +4289,137 @@ function leverCoucher(jour, lat = LIEU_DEFAUT.lat, lon = LIEU_DEFAUT.lon) {
 }
 function themeSoleil() { const [l, c] = leverCoucher(new Date()), m = new Date(); return m >= l && m < c ? "light" : "dark"; }
 
+
+/* ---------- Survol 3D (même moteur que le logiciel : interface/assets/survol/survol.js) ---------- */
+const MAPLIBRE_JS = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js", MAPLIBRE_CSS = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+let maplibrePromesse = null;
+function chargerMaplibre() {
+  if (window.maplibregl) return Promise.resolve(true);
+  if (maplibrePromesse) return maplibrePromesse;
+  maplibrePromesse = new Promise((ok) => {
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = MAPLIBRE_CSS; document.head.appendChild(l);
+    const s = document.createElement("script"); s.src = MAPLIBRE_JS; s.async = true;
+    const t = setTimeout(() => ok(false), 9000);
+    s.onload = () => { clearTimeout(t); ok(!!window.maplibregl); }; s.onerror = () => { clearTimeout(t); ok(false); };
+    document.head.appendChild(s);
+  });
+  return maplibrePromesse;
+}
+function havM(a, b) { const r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; const x = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(x))); }
+/* portage de noyau/survol/donnees.py : preparer() et statistiques() */
+function preparerSurvol(brut, allurePlat = 360, maxPts = 2000) {
+  const pts = (brut || []).filter((p) => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1]) && !(p[0] === 0 && p[1] === 0)).map((p) => [+p[0], +p[1], isFinite(p[2]) && p[2] !== null ? +p[2] : null, isFinite(p[3]) && p[3] !== null ? +p[3] : null, p[4] ? +p[4] : null]);
+  if (pts.length < 2) return null;
+  let prec = pts.find((p) => p[2] !== null)?.[2] ?? 0;
+  const brutAlt = pts.map((p) => { prec = p[2] !== null ? p[2] : prec; return prec; });
+  const alts = brutAlt.map((_, i) => { const f = brutAlt.slice(Math.max(0, i - 2), i + 3); return f.reduce((s, v) => s + v, 0) / f.length; });
+  const dist = [0]; for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1] + havM(pts[i - 1], pts[i]));
+  const val = pts.map((p) => p[3]).filter((t) => t !== null);
+  const estime = val.length < pts.length * 0.8 || val[val.length - 1] - val[0] <= 0;
+  let temps;
+  if (estime) { temps = [0]; for (let i = 1; i < pts.length; i++) temps.push(temps[i - 1] + ((dist[i] - dist[i - 1]) / 1000 + Math.max(0, alts[i] - alts[i - 1]) / 100) * allurePlat); }
+  else { const t0 = val[0]; let p = 0; temps = pts.map((q) => (p = q[3] !== null ? Math.max(p, q[3] - t0) : p)); }
+  const dp = [], dm = []; let ref = alts[0], cp = 0, cm = 0;
+  for (const a of alts) { if (a - ref >= 3) { cp += a - ref; ref = a; } else if (ref - a >= 3) { cm += ref - a; ref = a; } dp.push(cp); dm.push(cm); }
+  const al = []; let j = 0;
+  for (let i = 0; i < pts.length; i++) { while (dist[i] - dist[j] > 200 && j < i) j++; const d = dist[i] - dist[j], dt = temps[i] - temps[j]; al.push(d > 30 && dt > 0 ? Math.round(dt / d * 1000) : null); }
+  let out = pts.map((p, i) => [p[0], p[1], Math.round(alts[i] * 10) / 10, Math.round(temps[i] * 10) / 10, p[4] ? Math.round(p[4]) : null, Math.round(dist[i] * 10) / 10, Math.round(dp[i] * 10) / 10, Math.round(dm[i] * 10) / 10, al[i]]);
+  if (out.length > maxPts) { const pas = (out.length - 1) / (maxPts - 1); out = Array.from({ length: maxPts }, (_, i) => out[Math.round(i * pas)]); }
+  return { pts: out, estime };
+}
+function statsSurvol(pts) {
+  const haut = pts.reduce((m, p) => p[2] > m[2] ? p : m), bas = pts.reduce((m, p) => p[2] < m[2] ? p : m);
+  const fcs = pts.filter((p) => p[4]), fcmax = fcs.length ? fcs.reduce((m, p) => p[4] > m[4] ? p : m) : null;
+  let meilleure = null, debut = 0, refBas = pts[0][2], som = 0;
+  pts.forEach((p, i) => {
+    if (p[2] < refBas) { refBas = p[2]; debut = i; som = i; }
+    if (p[2] >= pts[som][2]) som = i;
+    if (pts[som][2] - p[2] > 10 || i === pts.length - 1) { const g = pts[som][2] - pts[debut][2]; if (g > 0 && (!meilleure || g > meilleure.gain_m)) meilleure = { gain_m: Math.round(g), longueur_km: Math.round((pts[som][5] - pts[debut][5]) / 100) / 10 }; refBas = p[2]; debut = i; som = i; }
+  });
+  let rapide = null, km = 1, i0 = 0;
+  pts.forEach((p, i) => { if (p[5] >= km * 1000) { const dt = p[3] - pts[i0][3]; if (dt > 0 && (!rapide || dt < rapide.secondes)) rapide = { km, secondes: Math.round(dt) }; km++; i0 = i; } });
+  const d = pts[pts.length - 1];
+  return { distance_km: d[5] / 1000, duree_s: d[3], dplus_m: d[6], dmoins_m: d[7], point_haut: { alt: haut[2], km: haut[5] / 1000 }, point_bas: { alt: bas[2], km: bas[5] / 1000 },
+    fc_max: fcmax ? { bpm: fcmax[4], km: fcmax[5] / 1000 } : null, plus_longue_montee: meilleure, km_le_plus_rapide: rapide };
+}
+const zonesSurvol = (fcMax) => fcMax ? [0.5, 0.6, 0.7, 0.8, 0.9].map((p) => Math.round(fcMax * p)) : [];
+function procheIdx(pts, lat, lon) { let b = 0, dm = Infinity; pts.forEach((p, i) => { const d = havM([lat, lon], p); if (d < dm) { dm = d; b = i; } }); return [b, dm]; }
+function octetsEnUrl(o) { if (!o || !o.length) return null; let s = ""; for (let i = 0; i < o.length; i += 0x8000) s += String.fromCharCode.apply(null, o.subarray(i, i + 0x8000)); return "data:image/jpeg;base64," + btoa(s); }
+function photosSurvol(a, pts, estime) {
+  if (etat.source === "exemple") {
+    const svg = (t, c) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320"><rect width="480" height="320" fill="${c}"/><path d="M0 320 L150 140 L230 220 L330 90 L480 320Z" fill="rgba(0,0,0,.35)"/><circle cx="380" cy="70" r="30" fill="#FFE8D6"/><text x="20" y="40" font-family="sans-serif" font-size="22" fill="#fff">${t}</text></svg>`);
+    return [{ idx: Math.round(pts.length * 0.35), url: svg("Photo d'exemple : le sommet", "#3E6B4F"), legende: "Le sommet (photo d'exemple)" }, { idx: Math.round(pts.length * 0.7), url: svg("Photo d'exemple : le ravito", "#7A4A2A"), legende: "Ravito (photo d'exemple)" }];
+  }
+  if (!Base.tablesPresentes.has("photos_sorties")) return [];
+  const c = Base.cols("photos_sorties");
+  if (!c.includes("vignette")) return [];
+  const debut = parseDate(a.date);
+  return Base.tous(`SELECT id, legende, date_prise, latitude, longitude, ${c.includes("survol_lat") ? "survol_lat, survol_lon, survol_masquee" : "NULL AS survol_lat, NULL AS survol_lon, 0 AS survol_masquee"}, vignette FROM photos_sorties WHERE activite_id = ? AND vignette IS NOT NULL ORDER BY date_prise, id`, [a.id]).map((ph) => {
+    if (ph.survol_masquee) return null;
+    let idx = null;
+    if (ph.survol_lat != null && ph.survol_lon != null) idx = procheIdx(pts, ph.survol_lat, ph.survol_lon)[0];
+    else if (ph.latitude != null && ph.longitude != null) { const [i, d] = procheIdx(pts, ph.latitude, ph.longitude); if (d <= 400) idx = i; }
+    if (idx === null && !estime && debut && ph.date_prise) { const t = (parseDate(ph.date_prise) - debut) / 1000; if (t >= -600 && t <= pts[pts.length - 1][3] + 600) { let b = 0; pts.forEach((p, i) => { if (Math.abs(p[3] - t) < Math.abs(pts[b][3] - t)) b = i; }); idx = b; } }
+    return idx === null ? null : { idx, url: octetsEnUrl(ph.vignette), legende: ph.legende || "" };
+  }).filter(Boolean).sort((x, y) => x.idx - y.idx);
+}
+function donneesSurvolSortie(a, avecPhotos = true) {
+  const t = traceDe(a); if (!t) return null;
+  const p = preparerSurvol(t); if (!p) return null;
+  return { id: a.id, titre: a.nom || a.type || "Sortie", date: fmtJour(a._date), type: a.type || "", pts: p.pts, temps_estime: p.estime, zones: zonesSurvol(nb(etat.donnees.athlete.fc_max)), photos: avecPhotos ? photosSurvol(a, p.pts, p.estime) : [], stats: statsSurvol(p.pts) };
+}
+function lireGpx(texte, nom) {
+  const x = new DOMParser().parseFromString(texte, "application/xml"), pts = [];
+  const t0 = { v: null };
+  x.querySelectorAll("trkpt, rtept").forEach((n) => { const tm = n.querySelector("time")?.textContent, ms = tm ? Date.parse(tm) : NaN; if (t0.v === null && isFinite(ms)) t0.v = ms; const hr = n.getElementsByTagNameNS("*", "hr")[0]?.textContent; pts.push([+n.getAttribute("lat"), +n.getAttribute("lon"), n.querySelector("ele") ? +n.querySelector("ele").textContent : null, isFinite(ms) ? (ms - t0.v) / 1000 : null, hr ? +hr : null]); });
+  const p = preparerSurvol(pts); if (!p) return null;
+  return { id: null, titre: x.querySelector("trk > name, rte > name, metadata > name")?.textContent || nom.replace(/\.gpx$/i, ""), date: "", type: "Parcours", pts: p.pts, temps_estime: p.estime, zones: [], photos: [], stats: statsSurvol(p.pts) };
+}
+let survolActif = null;
+function vueSurvol() {
+  const d = etat.donnees, avec = d.activites.filter((a) => d.traces.has(a.id)).slice(0, 300);
+  etat.survol = etat.survol || {};
+  if (!etat.survol.gpx && !etat.survol.duel && !avec.some((a) => a.id === etat.survol.id)) etat.survol.id = avec[0]?.id ?? null;
+  const o = Object.assign({ fond: "satellite", couleur: "fc", camera: "poursuite", vitesse: 60 }, JSON.parse(lireStockage("thc-survol") || "{}"));
+  const s = "border:1px solid var(--bordure);background:var(--carte);color:var(--texte);border-radius:8px;padding:6px 8px;max-width:100%";
+  const sel = (id, liste, v) => `<select id="${id}" style="${s}">${liste.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  return `<section class="vue">
+    <div class="entete-vue"><h2>Survol 3D</h2><p>Le parcours rejoué sur le relief : temps, distance, altitude, D+ et D−, allure et fréquence cardiaque qui défilent, et les photos là où elles ont été prises.</p></div>
+    <div class="carte"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <select id="sv-sortie" style="${s};flex:1 1 260px">${etat.survol.gpx ? `<option value="gpx" selected>${esc(etat.survol.gpx.titre)} (GPX)</option>` : ""}${etat.survol.duel ? `<option value="duel" selected>Duel : 2 passages</option>` : ""}${avec.map((a) => `<option value="${a.id}" ${!etat.survol.gpx && !etat.survol.duel && a.id === etat.survol.id ? "selected" : ""}>${esc(fmtJour(a._date))} · ${esc(a.nom || a.type || "Sortie")} · ${virgule(nb(a.distance), 1)} km</option>`).join("")}</select>
+      <label class="bouton" style="cursor:pointer">📂 GPX d'une course<input type="file" id="sv-gpx" accept=".gpx" hidden></label>
+      ${sel("sv-fond", [["satellite", "Satellite IGN"], ["plan", "Plan IGN"]], o.fond)}
+      ${sel("sv-couleur", [["fc", "Couleur : FC"], ["allure", "Couleur : allure"], ["pente", "Couleur : pente"]], o.couleur)}
+      ${sel("sv-camera", [["poursuite", "Caméra : poursuite"], ["dessus", "Vue du dessus"]], o.camera)}
+    </div>
+    <div id="sv-cadre" style="height:min(72vh,720px);min-height:420px"><p class="chargement"><span class="rond"></span>Chargement du relief…</p></div>
+    <p class="petit tres-discret">Fonds IGN (France) et relief Terrain Tiles, chargés par Internet ; sans eux, la vue passe en 2D. Les photos viennent de ta sauvegarde (celles ouvertes au moins une fois dans le Survol 3D du logiciel). L'export en vidéo MP4 se fait dans le logiciel de bureau.</p></div>
+  </section>`;
+}
+async function brancherSurvol() {
+  survolActif?.detruire?.(); survolActif = null;
+  const d = etat.donnees, st = etat.survol, sauver = () => ecrireStockage("thc-survol", JSON.stringify({ fond: $("#sv-fond").value, couleur: $("#sv-couleur").value, camera: $("#sv-camera").value }));
+  $("#sv-sortie").onchange = (e) => { const v = e.target.value; if (v !== "gpx" && v !== "duel") { etat.survol = { id: +v }; } rendreTout(); };
+  ["#sv-fond", "#sv-couleur", "#sv-camera"].forEach((k) => $(k).onchange = () => { sauver(); rendreTout(); });
+  $("#sv-gpx").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const g = lireGpx(await f.text(), f.name); if (!g) { $("#sv-cadre").innerHTML = `<p class="vide">Ce fichier GPX n'a pas de tracé lisible.</p>`; return; } etat.survol = { gpx: g }; rendreTout(); };
+  let donnees = null;
+  if (st.gpx) donnees = st.gpx;
+  else if (st.duel) { const [a, b] = st.duel.map((id) => d.activites.find((x) => x.id === id)); const A = a && donneesSurvolSortie(a), B = b && donneesSurvolSortie(b, false); if (A && B) { A.second = { titre: B.titre, date: B.date, pts: B.pts, stats: B.stats }; donnees = A; } }
+  else { const a = d.activites.find((x) => x.id === st.id); donnees = a ? donneesSurvolSortie(a) : null; }
+  if (!donnees) { $("#sv-cadre").innerHTML = `<p class="vide">Aucune sortie avec un tracé GPS. Ouvre ta sauvegarde, ou choisis le GPX d'une course.</p>`; return; }
+  await chargerMaplibre();
+  if (rubriqueCourante() !== "survol" || !$("#sv-cadre")) return;
+  const o = { fond: $("#sv-fond").value, couleur: $("#sv-couleur").value, camera: $("#sv-camera").value, vitesse: 60, relief: true };
+  survolActif = Survol.creer($("#sv-cadre"), donnees, o);
+}
+
 /* ================================================================
    Assemblage
    ================================================================ */
 function rendreTout() {
   rendreSource(); rendreNav();
   const r = rubriqueCourante(), c = $("#contenu");
-  const vues = { aujourdhui: vueAujourdhui, fil: vueFil, connecteurs: vueConnecteurs, sorties: vueSorties, forme: vueForme, sante: vueSante, courses: vueCourses, blessures: vueBlessures, fractionne: vueFractionne, club: vueClub, annuaire: vueAnnuaire, bibliotheque: vueBibliotheque, calendrier: vueCalendrier, organisation: vueOrganisation, analyse: vueAnalyse, actualites: vueActualites, materiel: vueMateriel, nutrition: vueNutrition, coach: vueCoach, ouvrir: vueOuvrir, jourcourse: vueJourCourse, duel: vueDuel, defis: vueDefis };
+  const vues = { aujourdhui: vueAujourdhui, fil: vueFil, connecteurs: vueConnecteurs, sorties: vueSorties, forme: vueForme, sante: vueSante, courses: vueCourses, blessures: vueBlessures, fractionne: vueFractionne, club: vueClub, annuaire: vueAnnuaire, bibliotheque: vueBibliotheque, calendrier: vueCalendrier, organisation: vueOrganisation, analyse: vueAnalyse, actualites: vueActualites, materiel: vueMateriel, nutrition: vueNutrition, coach: vueCoach, ouvrir: vueOuvrir, jourcourse: vueJourCourse, duel: vueDuel, defis: vueDefis, survol: vueSurvol };
   c.innerHTML = vues[r]() + `<p class="pied">Trail Hub Center · page de consultation · les données affichées viennent de ${etat.source === "fichier" ? "ta base" : "l'exemple intégré"}.</p>`;
   if (r === "sorties") { dessinerCalendrier(); rendreDetailSortie(); brancherSorties(); }
   if (r === "forme") dessinerForme();
@@ -3939,6 +4439,7 @@ function rendreTout() {
   if (r === "organisation") brancherOrganisation();
   if (r === "jourcourse") brancherJourCourse();
   if (r === "duel") brancherDuel();
+  if (r === "survol") brancherSurvol(); else if (survolActif) { survolActif.detruire(); survolActif = null; }
   const rg = $("#rapport-go"); if (rg) rg.onclick = telechargerRapport;
   brancherLectures();
   c.querySelectorAll("button.ligne[data-sortie]").forEach((b) => b.onclick = () => tiroirSortie(+b.dataset.sortie));

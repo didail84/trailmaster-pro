@@ -83,6 +83,8 @@ def pyinstaller():
         "--collect-all", "ua_generator",
         "--collect-all", "certifi",
         "--collect-all", "rapidocr_onnxruntime",
+        "--collect-all", "imageio_ffmpeg",
+        "--collect-all", "pillow_heif",
     ]
     if sys.platform == "darwin":
         commande += ["--osx-bundle-identifier", "io.github.didail84.trailmasterpro"]

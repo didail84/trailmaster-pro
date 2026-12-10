@@ -427,6 +427,11 @@ class DialogueDetailSortie(QDialog):
             bouton_carte_reelle.setObjectName("boutonSecondaire")
             bouton_carte_reelle.clicked.connect(lambda: self._ouvrir_carte_reelle(parcours["id"]))
             trace_layout.addWidget(bouton_carte_reelle)
+
+            bouton_survol = QPushButton("🏔️ Survol 3D : relief, compteurs, photos et vidéo")
+            bouton_survol.setObjectName("boutonPrincipal")
+            bouton_survol.clicked.connect(self._ouvrir_survol)
+            trace_layout.addWidget(bouton_survol)
         else:
             trace_layout.addWidget(QLabel(
                 "Aucun tracé GPS disponible pour cette sortie (pas de trace importée ou "
@@ -801,6 +806,10 @@ class DialogueDetailSortie(QDialog):
             self, points, self.champ_nom.text().strip() if hasattr(self, "champ_nom") else "",
             self.champ_type.currentText().strip(),
         )
+
+    def _ouvrir_survol(self):
+        from interface.survol_3d import ouvrir_survol_sortie
+        ouvrir_survol_sortie(self.activite_id, self)
 
     def _ouvrir_carte_reelle(self, parcours_id):
         from interface.carte_reelle import CarteReelle

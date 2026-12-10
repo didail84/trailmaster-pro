@@ -147,6 +147,11 @@ def _lignes_live_recentes(heures=48, limite=3):
         return []
 
 
+def _survol(activite_id, parent=None):
+    from interface.survol_3d import ouvrir_survol_sortie
+    ouvrir_survol_sortie(activite_id, parent)
+
+
 class CarteSortie(QFrame):
     clique = Signal(int)
 
@@ -192,7 +197,16 @@ class CarteSortie(QFrame):
         haut.addLayout(gauche, 1)
         pts = _points_trace(s["id"])
         if pts:
-            haut.addWidget(MiniTrace(pts), 0, Qt.AlignmentFlag.AlignTop)
+            col = QVBoxLayout()
+            col.addWidget(MiniTrace(pts), 0, Qt.AlignmentFlag.AlignTop)
+            b3 = QPushButton("🏔️ Survol 3D")
+            b3.setCursor(Qt.CursorShape.PointingHandCursor)
+            b3.setToolTip("Le parcours rejoué sur le relief, avec les photos")
+            b3.setStyleSheet(f"QPushButton {{ background:transparent; color:{VERT_CLAIR}; border:none; font-size:12px; }}")
+            b3.clicked.connect(lambda _=False, i=s["id"]: _survol(i, self))
+            col.addWidget(b3, 0, Qt.AlignmentFlag.AlignHCenter)
+            col.addStretch(1)
+            haut.addLayout(col)
         lay.addLayout(haut)
 
         if photos:

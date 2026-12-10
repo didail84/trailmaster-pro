@@ -23,7 +23,59 @@ from pathlib import Path
 from data import database as bdd
 from data.database import connexion, obtenir_parametre, definir_parametre
 
-EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff")
+EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff", ".heic", ".heif")
+EXTENSIONS_HEIC = (".heic", ".heif")
+
+
+def heic_disponible():
+    """Les photos d'iPhone (HEIC) se lisent avec le module facultatif pillow-heif."""
+    try:
+        import pillow_heif  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _ouvrir_heic(chemin):
+    """Image Pillow d'une photo HEIC (ou None si pillow-heif manque)."""
+    try:
+        import pillow_heif
+        from PIL import Image
+        pillow_heif.register_heif_opener()
+        return Image.open(chemin)
+    except Exception:
+        return None
+
+
+def _exif_pillow(chemin):
+    """Date et position GPS lues par Pillow (HEIC surtout)."""
+    resultat = {"date": None, "lat": None, "lon": None}
+    img = _ouvrir_heic(chemin)
+    if img is None:
+        return resultat
+    try:
+        ex = img.getexif()
+        brut = ex.get_ifd(0x8769).get(36867) or ex.get(306)
+        if brut:
+            try:
+                resultat["date"] = datetime.strptime(str(brut).strip()[:19], "%Y:%m:%d %H:%M:%S")
+            except ValueError:
+                pass
+        gps = ex.get_ifd(0x8825)
+        if gps and 2 in gps and 4 in gps:
+            def deg(v):
+                d, m, sec = (float(x) for x in v)
+                return d + m / 60 + sec / 3600
+            lat, lon = deg(gps[2]), deg(gps[4])
+            if str(gps.get(1, "N")).upper().startswith("S"):
+                lat = -lat
+            if str(gps.get(3, "E")).upper().startswith("W"):
+                lon = -lon
+            if -90 <= lat <= 90 and -180 <= lon <= 180 and (lat or lon):
+                resultat["lat"], resultat["lon"] = round(lat, 6), round(lon, 6)
+    except Exception:
+        pass
+    return resultat
 TAILLES_DISPONIBLES = (800, 1600)
 TAILLE_PAR_DEFAUT = 1600
 TOLERANCE_MIN = 20
@@ -63,6 +115,8 @@ def definir_taille_max(valeur):
 def _lire_exif(chemin):
     """Retourne {'date': datetime|None, 'lat': float|None, 'lon': float|None}."""
     resultat = {"date": None, "lat": None, "lon": None}
+    if Path(chemin).suffix.lower() in EXTENSIONS_HEIC:
+        return _exif_pillow(chemin)
     try:
         with open(chemin, "rb") as f:
             en_tete = f.read(2)
@@ -245,6 +299,15 @@ def _reduire_et_enregistrer(chemin_source, destination, cote_max):
     Retourne (largeur, hauteur) ou None si l'image est illisible."""
     from PySide6.QtGui import QImageReader, QImage
     from PySide6.QtCore import Qt
+    if Path(chemin_source).suffix.lower() in EXTENSIONS_HEIC:
+        img = _ouvrir_heic(chemin_source)
+        if img is None:
+            return None
+        import tempfile
+        from PIL import ImageOps
+        tmp = Path(tempfile.mkdtemp()) / "heic.jpg"
+        ImageOps.exif_transpose(img).convert("RGB").save(tmp, "JPEG", quality=92)
+        chemin_source = tmp
     lecteur = QImageReader(str(chemin_source))
     lecteur.setAutoTransform(True)
     image = lecteur.read()
@@ -272,6 +335,9 @@ def ajouter_photo(chemin_source, athlete_id, activite_id=None, legende="",
     chemin_source = Path(chemin_source)
     if chemin_source.suffix.lower() not in EXTENSIONS or not chemin_source.exists():
         return {"id": None, "activite_id": None, "doublon": False, "erreur": "format non pris en charge"}
+    if chemin_source.suffix.lower() in EXTENSIONS_HEIC and not heic_disponible():
+        return {"id": None, "activite_id": None, "doublon": False,
+                "erreur": "photo d'iPhone (HEIC) : installe le module pillow-heif (relance l'installateur)"}
 
     empreinte = _empreinte(chemin_source)
     conn = connexion()

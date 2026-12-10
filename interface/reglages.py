@@ -170,6 +170,8 @@ class Reglages(QMainWindow):
         principal.addWidget(cadre_connecteurs)
         cadre_notifs = self._construire_cadre_notifications()
         principal.addWidget(cadre_notifs)
+        cadre_survol = self._construire_cadre_survol()
+        principal.addWidget(cadre_survol)
         cadre_modules = self._construire_cadre_modules()
         principal.addWidget(cadre_modules)
 
@@ -940,7 +942,7 @@ class Reglages(QMainWindow):
         cadre_relais = self._construire_cadre_relais()
         principal.addWidget(cadre_relais)
         for nom, cadre in (("Coach et IA", cadre_coach), ("Montre et connecteurs", cadre_connecteurs),
-                           ("Notifications", cadre_notifs), ("Apparence", cadre_apparence),
+                           ("Notifications", cadre_notifs), ("Survol 3D", cadre_survol), ("Apparence", cadre_apparence),
                            ("Clés d'IA", cadre_ia), ("Rythme de vie", cadre_rythme), ("Alertes et objectifs", cadre_alertes),
                            ("Données et sauvegarde", cadre_sauvegarde), ("Synchronisation", cadre_sync),
                            ("Modules", cadre_modules), ("Mises à jour", cadre_relais)):
@@ -1228,6 +1230,40 @@ class Reglages(QMainWindow):
                             f"Écrit le 1er du mois dans « {RA.dossier()} ».")
         b = QPushButton("Choisir le dossier des rapports…")
         b.clicked.connect(self._choisir_dossier_rapports)
+        lay.addWidget(b, 0, Qt.AlignmentFlag.AlignLeft)
+        return cadre
+
+    def _construire_cadre_survol(self):
+        from interface import survol_3d as S3
+        from noyau.survol import film as SF
+        r = S3.reglages()
+        cadre, lay = self._cadre_v109("Survol 3D", "Le parcours d'une sortie rejoué sur le relief, avec ses compteurs, "
+                                      "ses photos et l'export en vidéo.")
+        self.combo_survol_fond = QComboBox()
+        for v, lib in S3.FONDS:
+            self.combo_survol_fond.addItem(lib, v)
+        self.combo_survol_fond.setCurrentIndex(max(0, self.combo_survol_fond.findData(r["fond"])))
+        self.combo_survol_fond.currentIndexChanged.connect(lambda *_: S3.enregistrer_reglage("fond", self.combo_survol_fond.currentData()))
+        self._ligne_reglage(lay, "Fond de carte", self.combo_survol_fond, "Vues IGN (France), gratuites et sans clé.")
+        self.combo_survol_couleur = QComboBox()
+        for v, lib in S3.COULEURS:
+            self.combo_survol_couleur.addItem(lib.replace("Couleur : ", "").capitalize(), v)
+        self.combo_survol_couleur.setCurrentIndex(max(0, self.combo_survol_couleur.findData(r["couleur"])))
+        self.combo_survol_couleur.currentIndexChanged.connect(lambda *_: S3.enregistrer_reglage("couleur", self.combo_survol_couleur.currentData()))
+        self._ligne_reglage(lay, "Couleur du tracé", self.combo_survol_couleur)
+        self.case_survol_leger = QCheckBox("Activé")
+        self.case_survol_leger.setChecked(r["leger"])
+        self.case_survol_leger.toggled.connect(lambda v: S3.enregistrer_reglage("leger", v))
+        self._ligne_reglage(lay, "Mode léger", self.case_survol_leger,
+                            "Pour un ordinateur ancien : sans relief, caméra moins inclinée, vidéo en 1280 × 720.")
+        b = QPushButton(f"Dossier des vidéos : {SF.dossier_films()}")
+        def choisir():
+            d = QFileDialog.getExistingDirectory(self, "Dossier des vidéos du survol", str(SF.dossier_films()))
+            if d:
+                from data.database import definir_parametre
+                definir_parametre("survol_dossier_films", d)
+                b.setText(f"Dossier des vidéos : {d}")
+        b.clicked.connect(choisir)
         lay.addWidget(b, 0, Qt.AlignmentFlag.AlignLeft)
         return cadre
 

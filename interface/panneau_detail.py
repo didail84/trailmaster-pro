@@ -69,6 +69,9 @@ class PanneauDetail(QFrame):
         self.b_fiche = QPushButton("Ouvrir la fiche complète")
         self.b_fiche.setObjectName("boutonPrincipal")
         self.b_fiche.clicked.connect(lambda: self.fiche_complete.emit(self._id) if self._id else None)
+        self.b_survol = QPushButton("🏔️ Survol 3D")
+        self.b_survol.clicked.connect(self._survol)
+        lay.addWidget(self.b_survol)
         lay.addWidget(self.b_fiche)
         self._id = None
         QShortcut(QKeySequence(Qt.Key.Key_Escape), self, activated=self.fermer)
@@ -78,6 +81,11 @@ class PanneauDetail(QFrame):
                            f"background: {PALETTE['carte_haute']}; color: {PALETTE['texte']}; border: 1px solid {PALETTE['bordure']}; }}"
                            f"#panneauDetail QPushButton#boutonPrincipal {{ background: {acc}; color: #FFFFFF; border: none; "
                            f"font-weight: 600; min-height: 42px; }}")
+
+    def _survol(self):
+        if self._id:
+            from interface.survol_3d import ouvrir_survol_sortie
+            ouvrir_survol_sortie(self._id, self)
 
     def _ligne(self, lib, val):
         w = QLabel(f"<span style='color:{PALETTE['texte_secondaire']}'>{lib}</span><br><b>{val}</b>")
@@ -90,6 +98,11 @@ class PanneauDetail(QFrame):
         if not s:
             return False
         self._id = activite_id
+        try:
+            from noyau.survol.donnees import a_une_trace
+            self.b_survol.setVisible(a_une_trace(activite_id))
+        except Exception:
+            self.b_survol.setVisible(False)
         while self.corps.count():
             it = self.corps.takeAt(0)
             if it.widget():

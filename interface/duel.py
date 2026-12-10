@@ -55,6 +55,10 @@ class DuelEcran(_EcranAthlete):
         b = _bouton("Comparer", True)
         b.clicked.connect(self._comparer)
         h.addWidget(b)
+        b3 = _bouton("🏔️ Voir en 3D")
+        b3.setToolTip("Les deux passages côte à côte sur le même relief")
+        b3.clicked.connect(self._survol)
+        h.addWidget(b3)
         lc.addLayout(h)
         self.resume = QLabel("")
         self.resume.setWordWrap(True)
@@ -99,6 +103,14 @@ class DuelEcran(_EcranAthlete):
             return
         for bid, nom, d in Du.candidats(self.athlete_id, aid, self._traces):
             self.combo_b.addItem(f"{str(d)[:10]} · {nom}", bid)
+
+    def _survol(self):
+        a, b = self.combo_a.currentData(), self.combo_b.currentData()
+        if a is None or b is None:
+            self.resume.setText("Choisis les deux passages à voir en 3D.")
+            return
+        from interface.survol_3d import ouvrir_survol_duel
+        ouvrir_survol_duel(a, b, self)
 
     def _comparer(self):
         a, b = self.combo_a.currentData(), self.combo_b.currentData()

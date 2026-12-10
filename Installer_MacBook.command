@@ -57,6 +57,7 @@ source .venv/bin/activate
 echo "2/6 — Installation des dépendances (peut prendre quelques minutes la première fois)..."
 pip install --upgrade pip --quiet
 pip install -r requirements.txt --quiet
+pip install pillow-heif --quiet || echo "  (Photos d'iPhone HEIC : module non disponible sur ce Mac, convertis-les en JPEG avant de les ajouter.)"
 pip install pyinstaller --quiet
 
 echo "3/6 — Construction de TrailMaster Pro.app (version $BUILD_ID)..."

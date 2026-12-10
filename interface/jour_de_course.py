@@ -74,6 +74,10 @@ class JourDeCourseEcran(_EcranAthlete):
         self.b_playlist = _bouton("🎵 Playlist de la course", True)
         self.b_playlist.clicked.connect(self._playlist)
         b.addWidget(self.b_playlist)
+        self.b_survol = _bouton("🏔️ Survol 3D du parcours")
+        self.b_survol.setToolTip("Le parcours de la course rejoué sur le relief, pour repérer les montées")
+        self.b_survol.clicked.connect(self._survol)
+        b.addWidget(self.b_survol)
         b.addStretch()
         lc.addLayout(b)
         self.principal.addWidget(cadre)
@@ -166,6 +170,22 @@ class JourDeCourseEcran(_EcranAthlete):
             e["coche"] = etat.get((e.get("section"), e["texte"]), e.get("coche", False))
         J.enregistrer_sac(d["course"], d["sac"])
         self._compter()
+
+    def _survol(self):
+        from interface import survol_3d as S3
+        d = self._donnees
+        c = (d or {}).get("course") or {}
+        if c.get("roadbook_id"):
+            try:
+                S3.ouvrir_survol_roadbook(c["roadbook_id"], d.get("duree_h"), self.athlete_id)
+                return
+            except Exception:
+                pass
+        from PySide6.QtWidgets import QFileDialog
+        from pathlib import Path
+        f, _ = QFileDialog.getOpenFileName(self, "GPX du parcours de la course", str(Path.home()), "Fichiers GPX (*.gpx)")
+        if f:
+            S3.ouvrir_survol_gpx(f, self.athlete_id)
 
     def _playlist(self):
         d = self._donnees

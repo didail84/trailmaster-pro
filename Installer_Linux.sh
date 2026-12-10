@@ -44,6 +44,7 @@ echo "1/3 — Environnement Python dédié (.venv)…"
 echo "2/3 — Dépendances (quelques minutes la première fois)…"
 python -m pip install --upgrade pip --quiet
 pip install -r requirements.txt --quiet
+pip install pillow-heif --quiet || echo "  (Photos d'iPhone HEIC : module non disponible, convertis-les en JPEG.)"
 
 echo "3/3 — Commande et entrée de menu…"
 mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/256x256/apps"

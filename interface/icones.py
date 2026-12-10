@@ -54,6 +54,7 @@ TRACES = {
     "recherche": "M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM20 20l-4-4",
     "jour_course": "M12 5a8 8 0 1 0 0 16 8 8 0 1 0 0-16zM12 9v4l3 2M9 2h6",
     "duel": "M4 18l5-8 4 5 3-4 4 7M9 5h6",
+    "survol": "M2.5 20l6-9 4 5 3-4 6 8zM15 4.5a2.5 2.5 0 1 1 0 .01M5 7c2-2 5-3 8-2",
     "defis": "M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z",
     "semaine": "M5 4h14v17H5zM5 9h14M9 13l2 2 4-4",
     "materiel": "M3 16l7-1 3-5 5 1 3 5v2H3z",
@@ -78,7 +79,7 @@ ICONE_DE_L_ECRAN = {
     "ouvrir_alimentation": "nutrition", "ouvrir_annuaire": "annuaire", "ouvrir_bibliotheque": "bibliotheque",
     "ouvrir_import_et_synchro": "import", "ouvrir_serveur": "serveur", "ouvrir_athletes": "athletes",
     "ouvrir_personnes": "personnes", "ouvrir_reglages": "reglages", "ouvrir_mise_en_service": "mise_en_service",
-    "ouvrir_jour_de_course": "jour_course", "ouvrir_duel": "duel", "ouvrir_defis_famille": "defis",
+    "ouvrir_jour_de_course": "jour_course", "ouvrir_duel": "duel", "ouvrir_survol_3d": "survol", "ouvrir_defis_famille": "defis",
     "ouvrir_recherche_globale": "recherche",
 }
 

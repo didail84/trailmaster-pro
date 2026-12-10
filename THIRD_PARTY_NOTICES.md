@@ -18,6 +18,11 @@ TrailMaster Pro est sous licence MIT (voir `LICENSE`). Il embarque ou utilise :
 | [Shapely](https://github.com/shapely/shapely), [pyclipper](https://github.com/fonttools/pyclipper), [PyYAML](https://pyyaml.org), [six](https://github.com/benjaminp/six) | Dépendances de RapidOCR | BSD 3-Clause, MIT, MIT, MIT |
 | [PyInstaller](https://pyinstaller.org) | Fabrication des applications | GPL v2 avec exception (n'impose rien au logiciel fabriqué) |
 | [Leaflet](https://leafletjs.com/) (`interface/assets/leaflet`) | Cartes | BSD 2-Clause |
+| [MapLibre GL JS](https://maplibre.org) 4.7.1 (`interface/assets/maplibre`, page Claude par jsDelivr) | Survol 3D (relief et caméra) | BSD 3-Clause |
+| [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) et [FFmpeg](https://ffmpeg.org) | Export des vidéos du Survol 3D | BSD 2-Clause (module), LGPL/GPL (programme ffmpeg fourni, non modifié) |
+| [pillow-heif](https://github.com/bigcat88/pillow_heif) et libheif | Photos d'iPhone (HEIC), facultatif | BSD 3-Clause (module), LGPL 3 (libheif) |
+| Géoplateforme de l'IGN (orthophotos, Plan IGN) | Fonds du Survol 3D | Licence Ouverte Etalab 2.0 |
+| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data, Mapzen) | Relief du Survol 3D | Sources ouvertes multiples, attribution affichée |
 | [IBM Plex Sans](https://github.com/IBM/plex) (`ressources/polices`) | Police | SIL Open Font License 1.1 |
 | [Sora](https://github.com/sora-xor/sora-font) (`ressources/polices`) | Police | SIL Open Font License 1.1 |
 

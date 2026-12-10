@@ -50,7 +50,7 @@ MODULES = (
            "analyses, performance trail, bilans.",
            ("ouvrir_aujourdhui", "ouvrir_fil_activite", "ouvrir_tableau_de_bord", "ouvrir_journal",
             "ouvrir_historique_activites", "ouvrir_planification", "ouvrir_renforcement",
-            "ouvrir_analyses_et_forme", "ouvrir_performance_trail", "ouvrir_bilans_objectifs", "ouvrir_duel"),
+            "ouvrir_analyses_et_forme", "ouvrir_performance_trail", "ouvrir_bilans_objectifs", "ouvrir_duel", "ouvrir_survol_3d"),
            obligatoire=True, blocs=(10,)),
     Module("suivi", "Récupération, santé et matériel", "Coureur",
            "Poids, IMC, sommeil, blessures, carte du corps, soins, matériel, nutrition du quotidien, zones, objectifs.",

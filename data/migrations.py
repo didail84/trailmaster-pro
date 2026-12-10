@@ -1458,6 +1458,29 @@ def _m022_defis_famille(cur):
         _ajouter_uuid(cur, t)
 
 
+def _m023_survol_3d(cur):
+    """Survol 3D : placement des photos sur le parcours (à la main), photos masquées,
+    vignette pour la page Claude, et films exportés."""
+    if "photos_sorties" in _tables(cur):
+        cols = _colonnes(cur, "photos_sorties")
+        for nom, typ in (("survol_lat", "REAL"), ("survol_lon", "REAL"),
+                         ("survol_masquee", "INTEGER DEFAULT 0"), ("vignette", "BLOB")):
+            if nom not in cols:
+                cur.execute(f"ALTER TABLE photos_sorties ADD COLUMN {nom} {typ}")
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS survol_films (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            athlete_id INTEGER REFERENCES athletes(id) ON DELETE CASCADE,
+            activite_id INTEGER REFERENCES activites(id) ON DELETE SET NULL,
+            titre TEXT,
+            chemin TEXT NOT NULL,
+            format TEXT,
+            duree_s REAL,
+            cree_le TEXT
+        )""")
+    _ajouter_uuid(cur, "survol_films")
+
+
 MIGRATIONS = [
     (1, "Identifiant universel (UUID) pour chaque donnée", _m001_identifiants_universels),
     (2, "Fiche Personne unique et rôles", _m002_personnes_et_roles),
@@ -1486,6 +1509,7 @@ MIGRATIONS = [
     (21, "Connecteurs Claude : paquets du pont, records, charge, agenda, parcours, sécurité, playlists, demandes",
      _m021_connecteurs_claude),
     (22, "Défis en famille : défis, participants, saisies", _m022_defis_famille),
+    (23, "Survol 3D : photos placées sur le parcours, vignettes, films exportés", _m023_survol_3d),
 ]
 VERSION_LOGICIEL = MIGRATIONS[-1][0]
 
