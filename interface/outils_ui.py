@@ -207,6 +207,7 @@ AIDE_RACCOURCIS = [
     ("Échap", "Revenir à l'écran Aujourd'hui"),
     ("Alt + ← / Alt + →", "Sortie précédente / suivante (dans une fiche de sortie)"),
     ("Ctrl/Cmd + /", "Afficher cette aide"),
+    ("Ctrl/Cmd + Maj + Q", "Contrôle qualité : banc d’essai, garde-fous, sources, signaler une erreur"),
 ]
 
 

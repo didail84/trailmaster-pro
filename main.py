@@ -47,6 +47,14 @@ def demarrer():
 
     app = QApplication(sys.argv)
 
+    # Contrôle qualité (v100) : chaque VMA, VO2max et charge calculée est vérifiée
+    # pendant l'utilisation (valeur impossible = alerte). Jamais bloquant.
+    try:
+        from interface.qualite_cas import installer_garde_fous
+        installer_garde_fous()
+    except Exception as erreur:
+        print("Contrôle qualité indisponible :", erreur)
+
     from interface.accueil import Accueil
     from interface.theme import appliquer_mode_couleur_enregistre
 

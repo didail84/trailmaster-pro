@@ -542,6 +542,16 @@
 - Poids de départ réglable ; les cases laissées vides ne sont plus enregistrées à 0.
 - Import Excel/CSV : colonnes « Moment » et « Fatigue jambes (/10) » reconnues ; réimporter un fichier ne crée toujours aucun doublon (même date + même moment = même relevé, seules les cases vides sont complétées).
 - Tests automatiques (`python3 -m pytest tests`).
+## 101
+- Cartes (créateur de parcours, carte réelle, aperçu au survol, suivi en direct) : elles restaient vides avec les versions récentes de Qt (« L is not defined ») — corrigé.
+- Série de tests commune à tous les logiciels de Didier : fenêtre visitée sans écran, saisies pièges, Internet coupé, sécurité, test du test ; sur Windows, Mac et Linux.
+
+## 100
+- Contrôle qualité intégré (Ctrl+Maj+Q, ou palette Ctrl+K › « Qualité ») : banc d'essai, garde-fous, sources des formules, « Signaler une erreur ».
+- Banc d'essai : VO2max comparé aux tables VDOT de Daniels, prédictions de Riegel, TRIMP de Banister, distances GPS, allures et conformité ; chaque calcul revérifié par une seconde méthode.
+- Garde-fous pendant l'utilisation : une VMA, un VO2max ou une charge physiologiquement impossible déclenche une alerte.
+- Sources déclarées avec date de vérification ; la règle « 125 m D+ = 1 km » est signalée « à confirmer » (les km-effort usuels comptent 100 m).
+- Les installateurs ne sont plus fabriqués si un seul cas de référence est faux.
 
 ## 99
 - Synchronisation automatique avec Garmin Connect (sans USB) : sorties avec trace GPS, sommeil, VFC, FC de repos, Body Battery, stress, SpO2, pas, disponibilité d'entraînement, VO2max, poids.

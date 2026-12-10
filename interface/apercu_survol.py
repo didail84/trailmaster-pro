@@ -189,6 +189,10 @@ class ApercuSurvolTrace(QFrame):
             self.vue_web.settings().setAttribute(
                 QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True
             )
+            # Les versions récentes de Qt bloquent sinon le chargement de leaflet.js (fichier local) : carte vide, « L is not defined »
+            self.vue_web.settings().setAttribute(
+                QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True
+            )
             self._pile.addWidget(self.vue_web)
 
         layout.addWidget(conteneur_visuel)

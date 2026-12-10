@@ -1,0 +1,37 @@
+# Contrôle qualité : le banc d'essai tourne à chaque modification envoyée sur GitHub.
+# Résultat visible dans l'onglet « Actions » (coche verte = tous les cas sont justes).
+name: Contrôle qualité
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  banc-essai:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dépendances
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Banc d'essai
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+          QT_QPA_PLATFORM: offscreen
+        run: python banc_essai.py
+      - name: Rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controle-qualite
+          path: controle-qualite.json
+          if-no-files-found: warn

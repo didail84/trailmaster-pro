@@ -106,3 +106,11 @@ Ne joins jamais ta base (`trailmaster.db`) ni tes exports : le fichier `.gitigno
 ## Licence
 
 MIT, voir `LICENSE`. Composants tiers : `THIRD_PARTY_NOTICES.md`.
+
+## Contrôle qualité
+
+TrailMaster Pro embarque le module **Contrôle qualité** du socle commun (`interface/qualite.py`, cas dans `interface/qualite_cas.py`).
+
+- **Dans le logiciel** : **Ctrl+Maj+Q** (ou palette Ctrl+K › « Qualité »). Onglets : banc d'essai, garde-fous (VMA, VO2max ou charge impossibles signalés pendant l'utilisation), sources des formules avec date de vérification, **Signaler une erreur** (rapport copié pour Claude + signalement GitHub pré-rempli).
+- **Banc d'essai complet** : `python banc_essai.py` (formules comparées aux tables publiées, double calcul, limites humaines). Écrit `controle-qualite.json`.
+- **Sur GitHub** : le banc tourne à chaque envoi (onglet *Actions*) et avant la fabrication des installateurs : un seul cas faux bloque la version.
