@@ -1,5 +1,5 @@
 """
-Nutrition de course (Trail Hub Center, étape 3.3, bloc 12) : quatre onglets
+Nutrition de course (Trail Master Hub Pro, étape 3.3, bloc 12) : quatre onglets
 de l'écran Alimentation.
 
   🏃 Mes produits de course : gels, barres, boissons, fait maison et

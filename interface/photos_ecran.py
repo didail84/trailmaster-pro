@@ -234,7 +234,7 @@ class DialogueVisionneuse(QDialog):
     def _supprimer(self):
         p = self.courante
         if QMessageBox.question(self, "Supprimer la photo",
-                                "Supprimer cette photo de TrailMaster Pro ?\n"
+                                "Supprimer cette photo de Trail Master Hub Pro ?\n"
                                 "(Ton fichier d'origine n'est pas touché.)") != QMessageBox.StandardButton.Yes:
             return
         ph.supprimer_photo(p["id"])
@@ -401,7 +401,7 @@ class Photos(QMainWindow):
 
     def __init__(self, athlete_id_initial=None):
         super().__init__()
-        self.setWindowTitle("TrailMaster Pro – Photos")
+        self.setWindowTitle("Trail Master Hub Pro – Photos")
         self.resize(1300, 900)
         self.setMinimumSize(1050, 700)
 

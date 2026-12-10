@@ -1,5 +1,5 @@
 {
-  "logiciel": "TrailMaster Pro",
+  "logiciel": "Trail Master Hub Pro",
   "fenetre": "interface.tableau_bord:TableauBord",
   "boutons": true,
   "maxBoutons": 60,
@@ -8,12 +8,15 @@
   ],
   "mutation": {
     "fichiers": [
-      "interface/vma.py",
-      "interface/vo2max.py"
+      "noyau/entrainement/vma.py",
+      "noyau/entrainement/vo2max.py",
+      "noyau/traces/analyse_traces.py",
+      "noyau/course/strategie.py",
+      "noyau/sante/pret_a_courir.py"
     ],
     "commande": "python banc_essai.py",
     "mutants": 30,
-    "seuil": 0.25,
+    "seuil": 0.26,
     "objectif": 0.7
   }
 }

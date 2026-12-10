@@ -55,7 +55,7 @@ class ImporterMontreUSB(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle("TrailMaster Pro – Montre Garmin (USB)")
+        self.setWindowTitle("Trail Master Hub Pro – Montre Garmin (USB)")
         self.resize(1250, 800)
         self.setMinimumSize(1000, 650)
 

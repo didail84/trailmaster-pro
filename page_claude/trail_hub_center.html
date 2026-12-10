@@ -1,4 +1,4 @@
-<title>Trail Hub Center</title>
+<title>Trail Master Hub Pro</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -312,7 +312,7 @@ kbd { font-family: var(--police-chiffres); border: 1px solid var(--bordure); bor
         <circle cx="21" cy="9" r="3.2" fill="#FFE8D6"/>
         <path d="M3 24 L11 12 L15 17 L19 11 L27 24 Z" fill="#1A1410"/>
       </svg>
-      <span class="marque-nom">Trail Hub Center</span><span class="marque-mode">Hub Pro · suite Trail</span>
+      <span class="marque-nom">Trail Master Hub Pro</span><span class="marque-mode">Hub Pro · suite Trail</span>
       <span class="marque-mode">Consultation</span>
     </div>
     <div class="commandes">
@@ -711,7 +711,7 @@ kbd { font-family: var(--police-chiffres); border: 1px solid var(--bordure); bor
 <script>
 "use strict";
 /* ================================================================
-   Trail Hub Center — page de consultation (mode réduit)
+   Trail Master Hub Pro — page de consultation (mode réduit)
    Lit la base trailmaster.db dans le navigateur, en lecture seule.
    Le fichier ne quitte jamais l'ordinateur ; rien n'est enregistré.
    Les calculs de charge, forme, fatigue et fraîcheur reprennent
@@ -2663,7 +2663,7 @@ const NOM_DEP = Object.fromEntries(ANNU.departements);
 const TYPES_CLUBS_ANNU = ["club_athle", "club_running", "club_trail", "section_trail", "ecole_trail", "organisateur"];
 function annuaireReference() {
   return ANNU.structures.map((l) => Object.fromEntries(ANNU.champs.map((k, i) => [k, l[i]]))).concat(
-    ANNU.marques.map(([nom, pays, categories, groupe]) => ({ type: "marque", nom, pays, categories, groupe, source: "Liste établie pour Trail Hub Center" })));
+    ANNU.marques.map(([nom, pays, categories, groupe]) => ({ type: "marque", nom, pays, categories, groupe, source: "Liste établie pour Trail Master Hub Pro" })));
 }
 /* avec une base : la table annuaire (référence recopiée + tes fiches, favoris, notes) ; sinon la référence */
 function lireAnnuaire() {
@@ -3081,7 +3081,7 @@ function resumePourClaude() {
   const se = seancesAVenir(d, 10); if (se.length) l.push(`Séances prévues : ${se.map((s) => `${s.date_prevue} ${s.nom}`).join(" ; ")}.`);
   return l.join("\n");
 }
-const CONSIGNE = "Tu es le coach de trail et de course à pied intégré à Trail Hub Center. Réponds en français, simplement, en quelques paragraphes courts, sans tableau. Appuie-toi uniquement sur les données ci-dessous ; si une donnée manque, dis-le. Distingue ce qui vient des données (fiable) de tes estimations et conseils. En cas de douleur qui dure ou s'aggrave, conseille de consulter un professionnel de santé.";
+const CONSIGNE = "Tu es le coach de trail et de course à pied intégré à Trail Master Hub Pro. Réponds en français, simplement, en quelques paragraphes courts, sans tableau. Appuie-toi uniquement sur les données ci-dessous ; si une donnée manque, dis-le. Distingue ce qui vient des données (fiable) de tes estimations et conseils. En cas de douleur qui dure ou s'aggrave, conseille de consulter un professionnel de santé.";
 function vueCoach() {
   return `<section class="vue">
     <div class="entete-vue"><h2>Demander à Claude</h2><p>Pose une question sur ton entraînement. Claude lit un résumé de la base ouverte et répond avec ton compte Claude. Ses conseils sont des estimations, pas des mesures.</p></div>
@@ -3109,7 +3109,7 @@ function brancherCoach() {
     const corps = fil.lastElementChild.querySelector(".corps");
     envoyer.disabled = true; stop.hidden = false; etatTxt.textContent = "";
     controle = new AbortController();
-    const tours = [{ role: "user", content: `${CONSIGNE}\n\nDonnées de Trail Hub Center :\n${resumePourClaude()}` }, ...etat.fil.slice(-10)];
+    const tours = [{ role: "user", content: `${CONSIGNE}\n\nDonnées de Trail Master Hub Pro :\n${resumePourClaude()}` }, ...etat.fil.slice(-10)];
     try {
       const { text, truncated } = await echantillon(tours, { cache: false, signal: controle.signal, onText: ({ text }) => { corps.textContent = text; } });
       corps.textContent = text; etat.fil.push({ role: "assistant", content: text });
@@ -3237,9 +3237,9 @@ function donneesRubrique(sujet) {
   }
   return l.join("\n");
 }
-const CONSIGNE_LECTURE = "Tu es l'entraîneur de trail intégré à Trail Hub Center. Écris en français, en Markdown, 120 mots au plus, avec ces titres exacts : « ### Lecture », « ### À faire ». Appuie-toi uniquement sur les données fournies et cite les chiffres ; si une donnée manque, dis-le. Distingue ce qui est mesuré de ce que tu estimes. Tutoie l'athlète. Aucun diagnostic médical.";
+const CONSIGNE_LECTURE = "Tu es l'entraîneur de trail intégré à Trail Master Hub Pro. Écris en français, en Markdown, 120 mots au plus, avec ces titres exacts : « ### Lecture », « ### À faire ». Appuie-toi uniquement sur les données fournies et cite les chiffres ; si une donnée manque, dis-le. Distingue ce qui est mesuré de ce que tu estimes. Tutoie l'athlète. Aucun diagnostic médical.";
 
-const CONSIGNE_CLUB = "Tu aides le bureau d'un club d'athlétisme et de trail (affilié FFA) intégré à Trail Hub Center. Écris en français, en Markdown, 120 mots au plus, avec ces titres exacts : « ### Lecture », « ### À faire ». Appuie-toi uniquement sur les chiffres fournis et cite-les ; si une donnée manque, dis-le. Ne donne aucun conseil juridique ou médical : renvoie à la FFA ou à la ligue pour les règles de licence.";
+const CONSIGNE_CLUB = "Tu aides le bureau d'un club d'athlétisme et de trail (affilié FFA) intégré à Trail Master Hub Pro. Écris en français, en Markdown, 120 mots au plus, avec ces titres exacts : « ### Lecture », « ### À faire ». Appuie-toi uniquement sur les chiffres fournis et cite-les ; si une donnée manque, dis-le. Ne donne aucun conseil juridique ou médical : renvoie à la FFA ou à la ligue pour les règles de licence.";
 function carteLecture(sujet) {
   return `<div class="carte analyse lecture" data-lecture="${sujet}"><header><span class="badge-analyse claude">Lecture de Claude</span><span class="petit tres-discret" data-etat></span></header><div class="md" data-texte></div></div>`;
 }
@@ -3249,7 +3249,7 @@ function brancherLectures() {
     if (etat.source !== "fichier") { zone.innerHTML = `<p class="discret">Ouvre ta base : Claude écrira ici, tout seul, sa lecture de tes chiffres à chaque ouverture de la rubrique.</p>`; return; }
     if (!echantillonPret) { zone.innerHTML = `<span class="attente"><span class="rond"></span>Connexion à Claude…</span>`; return; }
     if (!echantillon) { zone.innerHTML = `<p class="discret">${MESSAGES_CLAUDE.absent}</p>`; return; }
-    const prompt = `${sujet === "club" || sujet === "organisation" ? CONSIGNE_CLUB : CONSIGNE_LECTURE}\nSUJET : ${SUJETS[sujet]}\n\nDONNÉES (calculées par Trail Hub Center) :\n${donneesRubrique(sujet)}`;
+    const prompt = `${sujet === "club" || sujet === "organisation" ? CONSIGNE_CLUB : CONSIGNE_LECTURE}\nSUJET : ${SUJETS[sujet]}\n\nDONNÉES (calculées par Trail Master Hub Pro) :\n${donneesRubrique(sujet)}`;
     const cle = `${etat.nomFichier}|${sujet === "club" ? `${etat.club?.club?.id}-${etat.sectionClub || 0}-${etat.saisonClub}` : sujet === "organisation" ? "ev" + etat.evOrga : etat.athleteId}|${sujet}|${cleJour(new Date())}`;
     demanderClaude(cle, prompt, (e) => {
       if (!carte.isConnected) return;
@@ -3292,7 +3292,7 @@ function promptSortie(a) {
   const d = etat.donnees, ath = d.athlete, j = d.forme.find((x) => cleJour(x.date) === cleJour(a._date));
   const sim = d.activites.filter((x) => x.id !== a.id && x.type === a.type && x._date < a._date).slice(0, 5);
   const champs = ["distance", "denivele", "denivele_negatif", "duree", "frequence_cardiaque_moyenne", "frequence_cardiaque_max", "cadence_moyenne", "vo2max", "te_aerobie", "te_anaerobie", "temperature_moyenne", "effort_percu", "temps_zone_1", "temps_zone_2", "temps_zone_3", "temps_zone_4", "temps_zone_5"].filter((c) => nb(a[c]) !== null).map((c) => `${c} ${a[c]}`).join(", ");
-  return ["Tu es l'entraîneur de trail intégré à Trail Hub Center. Analyse UNE sortie, en français, en Markdown, 140 mots au plus, avec ces titres exacts : « ### Lecture de la séance », « ### Points forts », « ### À travailler », « ### Pour la suite ». Uniquement les données fournies, chaque phrase avec un chiffre ; dis ce qui est estimé. Tutoie l'athlète. Aucun diagnostic médical.",
+  return ["Tu es l'entraîneur de trail intégré à Trail Master Hub Pro. Analyse UNE sortie, en français, en Markdown, 140 mots au plus, avec ces titres exacts : « ### Lecture de la séance », « ### Points forts », « ### À travailler », « ### Pour la suite ». Uniquement les données fournies, chaque phrase avec un chiffre ; dis ce qui est estimé. Tutoie l'athlète. Aucun diagnostic médical.",
     `Coureur : FC repos ${ath.fc_repos ?? "?"}, FC max ${ath.fc_max ?? "?"}${ath.vma ? ", VMA " + ath.vma : ""}.`,
     `Sortie du ${cleJour(a._date)} (${a.type || "?"}) « ${a.nom || ""} » : ${champs} (durée et temps en zones en secondes, distance en km).`,
     `Charge calculée par le logiciel : ${chargeActivite(a, ath).charge}.`, j ? `Ce jour-là : forme ${j.fitness}, fatigue ${j.fatigue}, fraîcheur ${j.forme}.` : "",
@@ -3385,7 +3385,7 @@ function vueOuvrir() {
           <li>Clique sur <b>« Sauvegarder maintenant »</b> et enregistre le fichier <b>trailmaster_sauvegarde_….db</b> sur une clé USB, dans ta messagerie ou ton Drive.</li>
           <li>Sur le PC de travail, ouvre cette page puis choisis ce fichier.</li>
         </ol>
-        <p class="petit tres-discret">Les bases d'avant et d'après la mise à jour Trail Hub Center s'ouvrent toutes les deux. Une grosse base (plus de 100 Mo) peut demander une dizaine de secondes.</p>
+        <p class="petit tres-discret">Les bases d'avant et d'après la mise à jour Trail Master Hub Pro s'ouvrent toutes les deux. Une grosse base (plus de 100 Mo) peut demander une dizaine de secondes.</p>
       </div>
       <div class="depot" id="depot">
         <h3>Choisir le fichier</h3>
@@ -3788,7 +3788,7 @@ async function ajouterAgenda() {
   const loc = (d) => `${cleJour(d)}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:00`;
   b.disabled = true; et.textContent = "Ajout à Google Agenda…";
   try {
-    const p = await appeler("agenda", "create_event", { summary: `🏃 ${m.nom}`, startTime: loc(debut), endTime: loc(fin), description: `${m.desc}\nSéance préparée par Trail Hub Center.`, overrideReminders: [{ method: "popup", minutes: 60 }] });
+    const p = await appeler("agenda", "create_event", { summary: `🏃 ${m.nom}`, startTime: loc(debut), endTime: loc(fin), description: `${m.desc}\nSéance préparée par Trail Master Hub Pro.`, overrideReminders: [{ method: "popup", minutes: 60 }] });
     const lien = p?.htmlLink || p?.viewUrl;
     et.innerHTML = `✓ Ajoutée à l'agenda le ${esc(fmtJourLong(debut))} à ${esc(h)}.${lien && String(lien).startsWith("https://") ? ` <a href="${esc(lien)}" target="_blank" rel="noopener">Ouvrir</a>` : ""}`;
   } catch (e) { et.textContent = texteErreurMcp("agenda", e); }
@@ -4231,7 +4231,7 @@ async function envoyerSemaine() {
   for (const s of etat.semaine || []) {
     et.textContent = `${s.nom}…`;
     if (m) try { await appeler("garmin", "create_workout", { workout: { workoutName: s.modele.nom, sport: "RUNNING", description: s.modele.desc, segments: [{ segmentOrder: 1, steps: s.modele.pas }] }, scheduledDate: cleJour(s.jour) }); bilan.push(`⌚ ${s.nom}`); cx.seancesMontre.push({ nom: s.modele.nom, date: cleJour(s.jour) }); } catch (e) { bilan.push(`⌚ ${s.nom} : ${texteErreurMcp("garmin", e)}`); }
-    if (ag && s.debut) try { await appeler("agenda", "create_event", { summary: `🏃 ${s.nom}`, startTime: loc(s.debut), endTime: loc(new Date(s.debut.getTime() + s.modele.duree * 60000)), description: `${s.modele.desc}\nSéance placée par Trail Hub Center.`, overrideReminders: [{ method: "popup", minutes: 60 }] }); bilan.push(`📅 ${s.nom}`); } catch (e) { bilan.push(`📅 ${s.nom} : ${texteErreurMcp("agenda", e)}`); }
+    if (ag && s.debut) try { await appeler("agenda", "create_event", { summary: `🏃 ${s.nom}`, startTime: loc(s.debut), endTime: loc(new Date(s.debut.getTime() + s.modele.duree * 60000)), description: `${s.modele.desc}\nSéance placée par Trail Master Hub Pro.`, overrideReminders: [{ method: "popup", minutes: 60 }] }); bilan.push(`📅 ${s.nom}`); } catch (e) { bilan.push(`📅 ${s.nom} : ${texteErreurMcp("agenda", e)}`); }
     if (pl) try { const p = await appeler("spotify", "generate_playlist", { prompt: `Crée une playlist de ${s.modele.duree} minutes de funk et disco des années 80 et 90 pour ma séance « ${s.nom} ».`, language: "fr-FR" }); const lien = p?.playlist?.url || p?.url; cx.playlists.push({ nom: p?.playlist?.name || s.nom, lien: lien && String(lien).startsWith("https://") ? lien : null, duree_min: s.modele.duree, seance: s.nom }); bilan.push(`🎵 ${s.nom}`); } catch (e) { bilan.push(`🎵 ${s.nom} : ${texteErreurMcp("spotify", e)}`); }
   }
   et.innerHTML = bilan.map(esc).join("<br>") || "Rien à envoyer.";
@@ -4254,7 +4254,7 @@ function rapportMois(decalage = 1) {
   const longue = acts.reduce((m, a) => (nb(a.distance) > (nb(m?.distance) || 0) ? a : m), null);
   const fin = d.forme.filter((f) => { const x = f.date instanceof Date ? f.date : parseDate(f.date); return x && x.getMonth() === mo && x.getFullYear() === an; }).slice(-1)[0] || d.forme[d.forme.length - 1];
   const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Rapport ${nom}</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:30px auto;color:#1E1A15;padding:0 16px}h1{color:#D9480F}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #E2D8CA;padding:6px;text-align:left}.k{display:inline-block;margin:0 18px 12px 0}.k b{display:block;font-size:1.6rem}</style></head><body>
-<h1>Rapport du mois · ${esc(nom)}</h1><p>${esc(nomAthlete(d.athlete))} · créé par Trail Hub Center le ${esc(fmtJour(new Date()))}</p>
+<h1>Rapport du mois · ${esc(nom)}</h1><p>${esc(nomAthlete(d.athlete))} · créé par Trail Master Hub Pro le ${esc(fmtJour(new Date()))}</p>
 <div><span class="k"><b>${virgule(tot.km, 1)} km</b>distance</span><span class="k"><b>+${entier(tot.dp)} m</b>dénivelé</span><span class="k"><b>${duree(tot.sec)}</b>temps</span><span class="k"><b>${acts.length}</b>sorties</span></div>
 <h2>Par type</h2><table>${Object.entries(parType).map(([t, k]) => `<tr><td>${esc(t)}</td><td>${virgule(k, 1)} km</td></tr>`).join("") || "<tr><td>Aucune sortie</td></tr>"}</table>
 ${longue ? `<h2>Plus longue sortie</h2><p>${esc(longue.nom || "")} · ${esc(fmtJour(longue._date))} · ${virgule(nb(longue.distance), 1)} km · +${entier(longue.denivele)} m</p>` : ""}
@@ -4420,7 +4420,7 @@ function rendreTout() {
   rendreSource(); rendreNav();
   const r = rubriqueCourante(), c = $("#contenu");
   const vues = { aujourdhui: vueAujourdhui, fil: vueFil, connecteurs: vueConnecteurs, sorties: vueSorties, forme: vueForme, sante: vueSante, courses: vueCourses, blessures: vueBlessures, fractionne: vueFractionne, club: vueClub, annuaire: vueAnnuaire, bibliotheque: vueBibliotheque, calendrier: vueCalendrier, organisation: vueOrganisation, analyse: vueAnalyse, actualites: vueActualites, materiel: vueMateriel, nutrition: vueNutrition, coach: vueCoach, ouvrir: vueOuvrir, jourcourse: vueJourCourse, duel: vueDuel, defis: vueDefis, survol: vueSurvol };
-  c.innerHTML = vues[r]() + `<p class="pied">Trail Hub Center · page de consultation · les données affichées viennent de ${etat.source === "fichier" ? "ta base" : "l'exemple intégré"}.</p>`;
+  c.innerHTML = vues[r]() + `<p class="pied">Trail Master Hub Pro · page de consultation · les données affichées viennent de ${etat.source === "fichier" ? "ta base" : "l'exemple intégré"}.</p>`;
   if (r === "sorties") { dessinerCalendrier(); rendreDetailSortie(); brancherSorties(); }
   if (r === "forme") dessinerForme();
   if (r === "sante") dessinerSante();

@@ -108,7 +108,7 @@ class VMACircuits(QMainWindow):
 
     def __init__(self, athlete_id_initial=None):
         super().__init__()
-        self.setWindowTitle("TrailMaster Pro – VMA & circuits")
+        self.setWindowTitle("Trail Master Hub Pro – VMA & circuits")
         self.resize(1300, 900)
 
         scroll = QScrollArea()
@@ -152,7 +152,7 @@ class VMACircuits(QMainWindow):
         self.bouton_appliquer.clicked.connect(self.appliquer_au_profil)
         self.principal.addWidget(self.bouton_appliquer, 0, Qt.AlignmentFlag.AlignLeft)
 
-        # Pas des courbes : jour, semaine ou mois (Trail Hub Center)
+        # Pas des courbes : jour, semaine ou mois (Trail Master Hub Pro)
         from noyau.outils.periodes import PAS, LIBELLE_PAS, DUREES
         barre_pas = QHBoxLayout()
         lp = QLabel("Courbes :")

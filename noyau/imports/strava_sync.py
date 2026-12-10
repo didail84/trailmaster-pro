@@ -1,5 +1,5 @@
 """
-Synchronisation des activités Strava vers la base TrailMaster Pro.
+Synchronisation des activités Strava vers la base Trail Master Hub Pro.
 Convertit le format Strava (JSON + flux séparés par type) vers notre
 schéma habituel (table activites + parcours_gpx, points au format
 (lat, lon, alt, temps_relatif_s, fc, cadence)).

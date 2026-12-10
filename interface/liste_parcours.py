@@ -40,7 +40,7 @@ class ListeParcours(QMainWindow):
         creer_base_de_donnees()
         charger_polices()
 
-        self.setWindowTitle("TrailMaster Pro – Mes parcours")
+        self.setWindowTitle("Trail Master Hub Pro – Mes parcours")
         self.resize(1100, 750)
         self.setMinimumSize(850, 550)
 

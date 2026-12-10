@@ -1,5 +1,5 @@
 """
-Agenda du club et appel des présences (Trail Hub Center, étape 4.2).
+Agenda du club et appel des présences (Trail Master Hub Pro, étape 4.2).
 
 Deux onglets de la fenêtre « 🏟️ Club » :
   - 📅 Agenda : séances ponctuelles et séries chaque semaine (un groupe, un

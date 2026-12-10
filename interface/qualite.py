@@ -1,6 +1,6 @@
 """
 Contrôle qualité — module commun du socle (version Python, pour les logiciels
-en Python/PySide6 comme TrailMaster Pro). Même fonctionnement que qualite.js :
+en Python/PySide6 comme Trail Master Hub Pro). Même fonctionnement que qualite.js :
 
   1. Banc d'essai   — cas de référence relancés à chaque version ; un seul
                       échec bloque la fabrication des installateurs.

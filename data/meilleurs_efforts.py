@@ -1,7 +1,7 @@
 """Ancien emplacement de meilleurs_efforts, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/traces/meilleurs_efforts.py (noyau de
-Trail Hub Center). Importer « data.meilleurs_efforts » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.meilleurs_efforts » donne exactement le même module.
 """
 import sys
 

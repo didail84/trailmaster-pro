@@ -46,7 +46,7 @@ class Segments(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle("TrailMaster Pro – Segments précis")
+        self.setWindowTitle("Trail Master Hub Pro – Segments précis")
         self.resize(1300, 900)
         self.setMinimumSize(1050, 700)
 

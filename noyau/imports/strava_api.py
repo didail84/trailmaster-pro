@@ -4,7 +4,7 @@ Intégration avec l'API officielle de Strava (OAuth 2.0).
 Fonctionnement : l'utilisateur crée gratuitement une "application" sur
 https://www.strava.com/settings/api (domaine de rappel d'autorisation à
 renseigner : "localhost"), ce qui donne un Client ID et un Client
-Secret. TrailMaster Pro utilise ces identifiants pour ouvrir le
+Secret. Trail Master Hub Pro utilise ces identifiants pour ouvrir le
 navigateur vers la page d'autorisation Strava ; une fois l'utilisateur
 connecté et l'accès autorisé, Strava redirige vers un petit serveur
 local temporaire qui récupère le code d'autorisation, puis l'échange
@@ -57,7 +57,7 @@ class _GestionnaireCallback(BaseHTTPRequestHandler):
 
         if "code" in parametres:
             _GestionnaireCallback.code_recu["valeur"] = parametres["code"][0]
-            message = "Autorisation reçue — tu peux fermer cet onglet et revenir à TrailMaster Pro."
+            message = "Autorisation reçue — tu peux fermer cet onglet et revenir à Trail Master Hub Pro."
         else:
             _GestionnaireCallback.code_recu["erreur"] = parametres.get("error", ["Erreur inconnue"])[0]
             message = "Autorisation refusée ou annulée — tu peux fermer cet onglet."

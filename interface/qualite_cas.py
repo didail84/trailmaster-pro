@@ -1,5 +1,5 @@
 """
-TrailMaster Pro — cas de référence du contrôle qualité.
+Trail Master Hub Pro — cas de référence du contrôle qualité.
 
   A. Formules du sport comparées aux tables publiées (VDOT de Daniels,
      Riegel, TRIMP de Banister, distances GPS).
@@ -30,7 +30,7 @@ def _version():
 
 
 Q.config(
-    logiciel="TrailMaster Pro",
+    logiciel="Trail Master Hub Pro",
     version=_version(),
     depot="didail84/trailmaster-pro",
     exemple_erreur="Ex. : ma VMA affichée est de 22 km/h après une sortie en côte, c’est impossible…",
@@ -153,6 +153,131 @@ def _(t):
         if v is not None:
             t.entre(v, 8, 25, f"VMA {km} km / {dp} m D+ / {duree / 3600:.1f} h")
     t.entre(Q.brut(_vo2max.estimer_vo2max)(5, 15 * 60), 20, 90, "VO2max pour un 5 km en 15:00")
+
+
+
+# ======================================================================
+# v110 — Trail Master Hub Pro : modules du Hub (Stratégie de course,
+# Survol 3D, Prêt à courir) et jeux d'essai.
+# ======================================================================
+HUB = "D. Modules du Hub (stratégie, survol, prêt à courir)"
+ESSAIS = "E. Jeux d'essai plausibles (à remplacer par des cas réels de Didier)"
+
+_KM_EN_DEGRES = 180 / (math.pi * 6371.0)        # 1 km le long d'un méridien
+
+
+def _trace_ligne(altitudes_par_km, pas_m=100):
+    """Tracé synthétique plein nord, un point tous les `pas_m` mètres ;
+    altitude interpolée linéairement entre les valeurs données à chaque km."""
+    pts = []
+    n_km = len(altitudes_par_km) - 1
+    par_km = 1000 // pas_m
+    for i in range(n_km * par_km + 1):
+        km = i * pas_m / 1000
+        k = min(int(km), n_km - 1)
+        a = altitudes_par_km[k] + (altitudes_par_km[k + 1] - altitudes_par_km[k]) * (km - k)
+        pts.append((43.83 + km * _KM_EN_DEGRES, 5.04, a))
+    return pts
+
+
+@Q.cas("Coût énergétique de la pente : polynôme de Minetti (2002)", groupe=FORMULES)
+def _(t):
+    from noyau.traces import analyse_traces as at
+    # Minetti et al., J. Appl. Physiol. 93 (2002) : C(i) = 155,4i⁵ − 30,4i⁴ − 43,3i³ + 46,3i² + 19,5i + 3,6
+    # Valeurs recopiées à la main : C(0) = 3,6 ; C(0,10) = 5,968214 ; C(0,20) = 9,006688 (J/kg/m)
+    t.proche(at.cout_minetti(0.0), 3.6, 1e-9, "à plat : 3,6 J/kg/m")
+    t.proche(at.cout_minetti(0.10), 5.968214, 1e-6, "pente 10 %")
+    t.proche(at.cout_minetti(0.20), 9.006688, 1e-6, "pente 20 %")
+    t.proche(at.facteur_pente(0.10), 5.968214 / 3.6, 1e-6, "facteur de montée 10 %")
+    t.proche(at.facteur_pente(-0.05), 0.95, 1e-9, "descente douce 5 % : 5 % plus vite")
+    t.proche(at.facteur_pente(-0.20), 1.02, 1e-9, "descente raide 20 % : plus lente que le plat")
+
+
+@Q.cas("Stratégie : la durée visée est retrouvée exactement sur le tracé", groupe=DOUBLE)
+def _(t):
+    from noyau.course import roadbook as rbk
+    trace = _trace_ligne([200, 400, 600, 500, 300, 200, 250, 450, 300, 200, 200])   # 10 km, ~650 m D+
+    for duree in (3600, 5400, 7200):
+        allure = rbk.allure_plat_pour_duree(trace, duree)
+        f = rbk.temps_au_km(trace, allure)
+        t.proche(f.total_s, duree, 0.002, f"durée {duree // 60} min retrouvée")
+    # À plat, le temps est simplement distance × allure
+    plat = _trace_ligne([100] * 11)
+    f = rbk.temps_au_km(plat, 5.0)
+    t.proche(f.total_s, 10 * 5 * 60, 0.005, "10 km plats à 5:00/km = 50 min")
+    t.vrai(rbk.temps_au_km(trace, 5.0).total_s > f.total_s, "le dénivelé allonge le temps")
+
+
+@Q.cas("Stratégie : les trois scénarios encadrent le réaliste", groupe=DOUBLE)
+def _(t):
+    from noyau.course import strategie as st
+    from datetime import date as _d
+    trace = _trace_ligne([200, 400, 600, 500, 300, 200, 250, 450, 300, 200, 200])
+    points = [{"nom": "Ravito", "km": 5.0, "type": "Ravitaillement", "barriere": "09:00"}]
+    sc = st.calculer_scenarios(trace, points, "07:00", 5400, jour=_d(2026, 12, 13))
+    r = sc["realiste"]["temps_s"]
+    t.proche(r, 5400, 0.003, "réaliste = durée visée")
+    t.proche(sc["prudent"]["temps_s"], 5400 * 1.10, 0.003, "prudent = +10 %")
+    t.proche(sc["ambitieux"]["temps_s"], 5400 * 0.94, 0.003, "ambitieux = −6 %")
+    marge = sc["realiste"]["pire_marge"]
+    t.vrai(marge is not None and 0 < marge < 120, "marge à la barrière de 9 h comprise entre 0 et 2 h")
+    t.egal(st.verdict_barrieres(sc)[0], "ok", "barrière large : verdict « ok »")
+
+
+@Q.cas("Survol 3D : D+ et D− comparés à un calcul indépendant", groupe=DOUBLE)
+def _(t):
+    from noyau.survol import donnees as sv
+    # 9 km : départ et sommet plats (le lissage ne rabote pas le relief), +400 m puis −400 m
+    trace = _trace_ligne([100, 100, 250, 400, 500, 500, 400, 250, 100, 100])
+    pts, estime = sv.preparer([list(p) for p in trace])
+    stats = sv.statistiques(pts)
+    t.proche(stats["distance_km"], 9.0, 0.005, "distance 9 km")
+    t.proche(stats["dplus_m"], 400, 0.03, "D+ ≈ 400 m")
+    t.proche(stats["dmoins_m"], 400, 0.03, "D− ≈ 400 m")
+    t.vrai(4.0 <= stats["point_haut"]["km"] <= 5.0, "point haut entre le km 4 et le km 5")
+    t.vrai(estime, "sans heures dans la trace, le temps est signalé comme estimé")
+
+
+@Q.cas("Prêt à courir : pondérations et zone de charge", groupe=HUB)
+def _(t):
+    from noyau.sante import pret_a_courir as pac
+    t.proche(sum(pac.POIDS.values()), 1.0, 1e-9, "les poids font 100 %")
+    t.egal(pac._score_acwr(1.05), 100, "ACWR 1,05 = 100")
+    t.egal(pac._score_acwr(0.8), 90, "bas de zone 0,8 = 90")
+    t.egal(pac._score_acwr(1.3), 90, "haut de zone 1,3 = 90")
+    t.egal(pac._score_acwr(1.5), 40, "ACWR 1,5 = 40")
+    t.egal(pac.verdict_et_conseil(80)[0], "Prêt à courir", "80 : prêt")
+    t.egal(pac.verdict_et_conseil(20)[0], "Repos conseillé", "20 : repos")
+
+
+@Q.cas("Saisies démesurées : aucun calcul ne rend NaN ou l'infini", groupe=GARDES)
+def _(t):
+    from noyau.course import roadbook as rbk
+    from noyau.traces import analyse_traces as at
+    t.vrai(math.isfinite(at.facteur_pente(10.0)), "pente de 1000 % bornée")
+    t.vrai(math.isfinite(at.facteur_pente(-10.0)), "descente de 1000 % bornée")
+    t.egal(rbk.allure_plat_pour_duree([(43.8, 5.0, 0)], 3600), None, "tracé d'un seul point refusé")
+
+
+@Q.cas("Trail court type (20 km, 1 000 m D+) : temps plausible", groupe=ESSAIS)
+def _(t):
+    # Jeu d'essai construit pour ressembler à un trail de décembre en Vaucluse :
+    # 20 km, deux montées de 500 m, coureur à 5:30/km sur le plat.
+    from noyau.course import roadbook as rbk
+    alt = [150, 300, 450, 650, 600, 450, 300, 150, 150, 150, 150, 300, 450, 650, 550, 450, 300, 200, 150, 150, 150]
+    trace = _trace_ligne(alt)
+    total = rbk.temps_au_km(trace, 5.5).total_s
+    # Ordre de grandeur indépendant : km-effort (100 m D+ = 1 km) × allure plat, à ±15 %
+    km_effort = 20 + 1000 / 100
+    t.proche(total, km_effort * 5.5 * 60, 0.15, "temps proche du calcul en km-effort")
+    t.vrai(2 * 3600 < total < 3 * 3600, "entre 2 h et 3 h")
+
+
+@Q.cas("Sortie longue plate (30 km à 6:00/km) : 3 h pile", groupe=ESSAIS)
+def _(t):
+    from noyau.course import roadbook as rbk
+    trace = _trace_ligne([50] * 31)
+    t.proche(rbk.temps_au_km(trace, 6.0).total_s, 3 * 3600, 0.005, "30 km × 6:00 = 3 h 00")
 
 
 def installer_garde_fous():

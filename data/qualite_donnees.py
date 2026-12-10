@@ -1,7 +1,7 @@
 """Ancien emplacement de qualite_donnees, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/qualite_donnees.py (noyau de
-Trail Hub Center). Importer « data.qualite_donnees » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.qualite_donnees » donne exactement le même module.
 """
 import sys
 

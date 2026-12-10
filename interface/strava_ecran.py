@@ -24,7 +24,7 @@ class StravaEcran(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Synchro Strava")
+        self.setWindowTitle("Trail Master Hub Pro – Synchro Strava")
         self.resize(900, 750)
         self.setMinimumSize(750, 600)
 

@@ -1,5 +1,11 @@
 # Historique des versions
 
+## 110 — Trail Master Hub Pro
+- **Un seul nom : Trail Master Hub Pro** (fenêtre, menus, messages, page Claude, README). Les dossiers de données, le nom de l'application installée et les fichiers des releases ne changent pas : la mise à jour se fait par-dessus la version précédente, sans rien perdre.
+- **Réunion des deux branches** : le Hub (v108–v109, Survol 3D) reçoit le contrôle qualité de la v100 (Ctrl+Maj+Q), la série de tests commune et le correctif des cartes vides de la v101, Dependabot (correctifs de sécurité seulement) et CodeQL.
+- **Banc d'essai étendu au Hub** (17 cas, 76 contrôles) : coût de la pente de Minetti recopié de la publication, durée visée retrouvée exactement par la Stratégie de course, trois scénarios (prudent +10 %, ambitieux −6 %), D+ et D− du Survol 3D recalculés à part, pondérations de « Prêt à courir », saisies démesurées sans NaN, deux jeux d'essai de trail.
+- **Fiche projet `CAHIER.md`** : blocs validés, choix techniques, historique.
+
 ## Survol 3D — le parcours rejoué sur le relief, avec ses compteurs, ses photos et la vidéo
 - **Nouvel écran « 🏔️ Survol 3D »** (Analyse > Survol 3D, et recherche partout) : le tracé posé sur le **relief en 3D** (MapLibre GL, fourni avec le logiciel), fond **satellite IGN** ou **Plan IGN** (gratuits, sans clé), relief Terrain Tiles. Un point avance et la caméra le suit (poursuite inclinée qui tourne dans les virages) ou **vue du dessus** ; départ en survol de l'ensemble du parcours, **tour d'honneur** final. Lecture, pause, vitesse ×10 à ×200 et curseur pour aller à n'importe quel moment.
 - **Compteurs en direct** : temps, distance, altitude, D+ et D− cumulés (altitude lissée, seuil de 3 m), allure glissante sur 200 m, fréquence cardiaque avec sa zone ; tracé coloré par **zones de FC**, **allure** ou **pente** ; **profil du dénivelé** en bas avec curseur et repères des photos ; **récapitulatif** de fin (points haut et bas, plus longue montée, FC max, kilomètre le plus rapide).

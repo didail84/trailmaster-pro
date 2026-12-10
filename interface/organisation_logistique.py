@@ -1,5 +1,5 @@
 """
-Logistique d'une course (Trail Hub Center, étape 4.6) — cinq onglets de la
+Logistique d'une course (Trail Master Hub Pro, étape 4.6) — cinq onglets de la
 fenêtre « 🏁 Organisation » :
   - 📋 Démarches : le contexte de la course (voie publique, communes,
     Natura 2000, forêt, buvette…), la liste des démarches avec leur date
@@ -493,7 +493,7 @@ class DemarchesOrga(_EcranOrga):
 
 def texte_ics(ev, demarches):
     """Une échéance par démarche non faite (journée entière)."""
-    lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Trail Hub Center//Organisation//FR"]
+    lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Trail Master Hub Pro//Organisation//FR"]
     for d in demarches:
         if d["statut"] in L.FINIS or not d.get("echeance"):
             continue

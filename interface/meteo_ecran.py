@@ -52,7 +52,7 @@ class MeteoEcran(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Météo")
+        self.setWindowTitle("Trail Master Hub Pro – Météo")
         self.resize(1200, 850)
         self.setMinimumSize(950, 650)
 

@@ -1,5 +1,5 @@
 """
-Serveur Trail Hub Center (étape 5) : une seule base pour plusieurs personnes, sur le NAS ou un ordinateur
+Serveur Trail Master Hub Pro (étape 5) : une seule base pour plusieurs personnes, sur le NAS ou un ordinateur
 allumé. Bibliothèque standard (ThreadingHTTPServer) ; HTTPS avec un certificat créé sur place.
 
 - /api/…  pour le logiciel de bureau (jeton dans l'en-tête Authorization) ;
@@ -267,7 +267,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
     def _api(self, verbe, chemin, q):
         if chemin == "/api/info":
             import data.migrations as mig
-            return self._json(200, {"application": "Trail Hub Center", "api": VERSION_API, "https": _etat["https"],
+            return self._json(200, {"application": "Trail Master Hub Pro", "api": VERSION_API, "https": _etat["https"],
                                     "base": mig.VERSION_LOGICIEL})
         if verbe != "POST":
             return self._json(405, {"erreur": {"type": "Methode", "message": "POST attendu."}})

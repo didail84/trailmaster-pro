@@ -121,7 +121,7 @@ class Reglages(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Réglages")
+        self.setWindowTitle("Trail Master Hub Pro – Réglages")
         self.resize(900, 800)
         self.setMinimumSize(750, 600)
 
@@ -162,7 +162,7 @@ class Reglages(QMainWindow):
         principal.addWidget(sous_titre)
 
         # ------------------------------------------------------------
-        # MODULES (Trail Hub Center, étape 2.3)
+        # MODULES (Trail Master Hub Pro, étape 2.3)
         # ------------------------------------------------------------
         cadre_coach = self._construire_cadre_coach_ia()
         principal.addWidget(cadre_coach)
@@ -318,10 +318,10 @@ class Reglages(QMainWindow):
             "Utilise le même coureur sur ton Mac ET ton PC Windows, gratuitement, sans "
             "compte à créer : choisis un dossier déjà synchronisé sur cet ordinateur par "
             "un service gratuit (iCloud Drive, Google Drive, OneDrive, Dropbox...) — "
-            "TrailMaster Pro y installe sa base, et le même dossier synchronisé sur "
+            "Trail Master Hub Pro y installe sa base, et le même dossier synchronisé sur "
             "l'autre ordinateur y donne accès aux mêmes données.\n\n"
             "⚠️ N'utilise qu'UN SEUL ordinateur à la fois : ferme complètement "
-            "TrailMaster Pro avant de basculer sur l'autre machine, pour laisser le temps "
+            "Trail Master Hub Pro avant de basculer sur l'autre machine, pour laisser le temps "
             "au service de synchronisation de terminer le transfert (comme pour tout "
             "fichier partagé de cette façon, une utilisation simultanée sur les deux "
             "risquerait d'abîmer la base)."
@@ -421,7 +421,7 @@ class Reglages(QMainWindow):
         note_ia.setWordWrap(True)
         ia_layout.addWidget(note_ia)
 
-        # Trail Hub Center : analyses lancées sans clic
+        # Trail Master Hub Pro : analyses lancées sans clic
         from noyau.ia import analyse_auto
         self.case_analyses_auto = QCheckBox(
             "Analyses automatiques : chaque nouvelle sortie et chaque écran d'analyse reçoivent leur "
@@ -1039,7 +1039,7 @@ class Reglages(QMainWindow):
     def _retour_relais(self):
         from noyau.relais import client as RC
         if RC.revenir_en_arriere():
-            QMessageBox.information(self, "Relais", "Version précédente remise : relance Trail Hub Center.")
+            QMessageBox.information(self, "Relais", "Version précédente remise : relance Trail Master Hub Pro.")
         else:
             QMessageBox.information(self, "Relais", "Pas de version précédente gardée sur cet ordinateur.")
 
@@ -1441,7 +1441,7 @@ class Reglages(QMainWindow):
         try:
             shutil.copy2(chemin_source, CHEMIN_BDD)
             self.label_resultat_sauvegarde.setText(
-                "✅ Sauvegarde restaurée. Ferme et relance complètement TrailMaster Pro "
+                "✅ Sauvegarde restaurée. Ferme et relance complètement Trail Master Hub Pro "
                 "pour que les données restaurées apparaissent partout correctement."
             )
         except Exception as erreur:
@@ -1465,7 +1465,7 @@ class Reglages(QMainWindow):
 
         confirmation = QMessageBox.question(
             self, "Confirmer la synchronisation",
-            "TrailMaster Pro va utiliser ce dossier pour sa base de données à partir du "
+            "Trail Master Hub Pro va utiliser ce dossier pour sa base de données à partir du "
             "prochain démarrage. Assure-toi qu'il s'agit bien d'un dossier synchronisé par "
             "iCloud Drive, Google Drive, OneDrive ou un service équivalent (déjà installé "
             "sur cet ordinateur), et que ce même dossier sera utilisé sur l'autre "
@@ -1483,7 +1483,7 @@ class Reglages(QMainWindow):
         self._actualiser_statut_sync()
         QMessageBox.information(
             self, "Synchronisation activée",
-            f"{message}\n\nFerme et relance complètement TrailMaster Pro pour que le "
+            f"{message}\n\nFerme et relance complètement Trail Master Hub Pro pour que le "
             "changement prenne effet. Fais de même sur l'autre ordinateur en choisissant "
             "ce même dossier synchronisé dans ses propres Réglages."
         )
@@ -1491,7 +1491,7 @@ class Reglages(QMainWindow):
     def desactiver_sync(self):
         confirmation = QMessageBox.question(
             self, "Revenir à une base locale",
-            "TrailMaster Pro arrêtera d'utiliser le dossier synchronisé au prochain "
+            "Trail Master Hub Pro arrêtera d'utiliser le dossier synchronisé au prochain "
             "démarrage et reviendra à une base propre à cet ordinateur. Le dossier "
             "synchronisé et son contenu ne sont pas supprimés (l'autre ordinateur, s'il "
             "l'utilise encore, n'est pas affecté).\n\nContinuer ?"
@@ -1503,7 +1503,7 @@ class Reglages(QMainWindow):
         self._actualiser_statut_sync()
         QMessageBox.information(
             self, "Synchronisation désactivée",
-            "Ferme et relance complètement TrailMaster Pro pour revenir à la base locale."
+            "Ferme et relance complètement Trail Master Hub Pro pour revenir à la base locale."
         )
 
     def _texte_statut_ia(self):

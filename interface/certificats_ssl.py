@@ -1,7 +1,7 @@
 """Ancien emplacement de certificats_ssl, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/outils/certificats_ssl.py (noyau de
-Trail Hub Center). Importer « interface.certificats_ssl » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.certificats_ssl » donne exactement le même module.
 """
 import sys
 

@@ -37,7 +37,7 @@ class Renforcement(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Renforcement & Mobilité")
+        self.setWindowTitle("Trail Master Hub Pro – Renforcement & Mobilité")
         self.resize(1350, 900)
         self.setMinimumSize(1050, 700)
 

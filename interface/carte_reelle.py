@@ -131,7 +131,7 @@ class CarteReelle(QMainWindow):
 
         self._parcours_id_initial = parcours_id_initial
 
-        self.setWindowTitle("TrailMaster Pro – Carte réelle")
+        self.setWindowTitle("Trail Master Hub Pro – Carte réelle")
         self.resize(1300, 900)
         self.setMinimumSize(1000, 700)
 
@@ -275,7 +275,7 @@ class CarteReelle(QMainWindow):
         if not DOSSIER_LEAFLET.exists():
             self.label_info.setText(
                 f"⚠️ Fichiers Leaflet introuvables ({DOSSIER_LEAFLET}). "
-                "La carte ne peut pas s'afficher — réinstalle TrailMaster Pro depuis le dernier zip."
+                "La carte ne peut pas s'afficher — réinstalle Trail Master Hub Pro depuis le dernier zip."
             )
             return
 

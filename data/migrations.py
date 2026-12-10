@@ -1,5 +1,5 @@
 """
-Migrations numérotées de la base de Trail Hub Center (étape 2.1).
+Migrations numérotées de la base de Trail Master Hub Pro (étape 2.1).
 
 Jusqu'à la v108, la base évoluait par petits ajouts de colonnes au cas
 par cas dans creer_base_de_donnees(). Ce schéma de départ reste la

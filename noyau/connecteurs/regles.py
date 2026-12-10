@@ -154,7 +154,7 @@ def lire_paquet(texte_ou_dict):
     else:
         p = texte_ou_dict
     if not isinstance(p, dict) or p.get("format") != FORMAT_PAQUET:
-        raise ErreurConnecteurs("Ce fichier n'est pas un paquet « Connecteurs Claude » de Trail Hub Center.")
+        raise ErreurConnecteurs("Ce fichier n'est pas un paquet « Connecteurs Claude » de Trail Master Hub Pro.")
     try:
         version = int(p.get("version", 0))
     except (TypeError, ValueError):

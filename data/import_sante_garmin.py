@@ -1,7 +1,7 @@
 """Ancien emplacement de import_sante_garmin, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/imports/import_sante_garmin.py (noyau de
-Trail Hub Center). Importer « data.import_sante_garmin » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.import_sante_garmin » donne exactement le même module.
 """
 import sys
 

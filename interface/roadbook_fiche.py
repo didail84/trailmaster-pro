@@ -274,7 +274,7 @@ def rendre_fiche_pdf(chemin, rb, passages, trace_prof, nutrition_lignes, checkli
 
 
 # ----------------------------------------------------------------------
-# Bracelet d'allures (Trail Hub Center, étape 3)
+# Bracelet d'allures (Trail Master Hub Pro, étape 3)
 # ----------------------------------------------------------------------
 LARGEUR_BRACELET_MM = 32
 

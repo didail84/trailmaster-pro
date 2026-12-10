@@ -1,5 +1,5 @@
 """
-Moteur de coaching de TrailMaster Pro.
+Moteur de coaching de Trail Master Hub Pro.
 
 Calcule la charge d'entraînement (TRIMP quand les données de FC sont
 disponibles, avec repli automatique sur la durée puis la distance

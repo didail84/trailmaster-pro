@@ -1,7 +1,7 @@
 """Ancien emplacement de export_gpx, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/traces/export_gpx.py (noyau de
-Trail Hub Center). Importer « interface.export_gpx » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.export_gpx » donne exactement le même module.
 """
 import sys
 

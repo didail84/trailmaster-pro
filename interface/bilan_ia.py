@@ -42,7 +42,7 @@ class BilanIA(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Bilan IA")
+        self.setWindowTitle("Trail Master Hub Pro – Bilan IA")
         self.resize(1300, 900)
         self.setMinimumSize(1000, 650)
 

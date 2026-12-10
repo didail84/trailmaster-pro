@@ -1,5 +1,5 @@
 """
-Accès aux données de Trail Hub Center — le seul endroit où s'écrivent
+Accès aux données de Trail Master Hub Pro — le seul endroit où s'écrivent
 les requêtes SQL.
 
 Les écrans n'écrivent plus de SQL : ils appellent ces fonctions. Quand

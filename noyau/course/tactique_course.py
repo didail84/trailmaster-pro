@@ -1,6 +1,6 @@
 """
 Analyse tactique d'une course à venir (objectif de type "Course") —
-TrailMaster Pro.
+Trail Master Hub Pro.
 
 Combine :
   - les caractéristiques de la course (distance, D+/D-, terrain — saisies

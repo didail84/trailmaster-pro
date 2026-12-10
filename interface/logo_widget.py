@@ -1,6 +1,6 @@
 """
 Petit widget réutilisable : le repère visuel "montagne" de
-TrailMaster Pro, dessiné au pinceau (QPainter) plutôt que comme
+Trail Master Hub Pro, dessiné au pinceau (QPainter) plutôt que comme
 fichier image — pour rester net à toutes les tailles et suivre
 automatiquement la couleur d'accent choisie dans Réglages.
 

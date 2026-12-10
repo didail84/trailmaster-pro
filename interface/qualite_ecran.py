@@ -1,5 +1,5 @@
 """
-Écran « Contrôle qualité » de TrailMaster Pro (Ctrl+Maj+Q ou palette Ctrl+K).
+Écran « Contrôle qualité » de Trail Master Hub Pro (Ctrl+Maj+Q ou palette Ctrl+K).
 Onglets : Banc d'essai · Garde-fous · Sources · Signaler une erreur.
 """
 

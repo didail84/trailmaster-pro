@@ -1,5 +1,5 @@
 """
-Matériel pour une course (Trail Hub Center, étape 3.4, bloc 13) : le
+Matériel pour une course (Trail Master Hub Pro, étape 3.4, bloc 13) : le
 matériel obligatoire d'une course comparé à ce que tu possèdes.
 
 Deux onglets :

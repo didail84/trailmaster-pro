@@ -1,5 +1,5 @@
 """
-Fil d'activité (Trail Hub Center) : tes sorties en cartes, comme sur
+Fil d'activité (Trail Master Hub Pro) : tes sorties en cartes, comme sur
 Strava — titre, chiffres clés, tracé, photos, ressenti — et sous chaque
 sortie son analyse, écrite automatiquement dès réception de la sortie
 (IA si une clé est réglée, sinon analyse hors ligne par les règles).

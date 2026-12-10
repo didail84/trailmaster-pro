@@ -1,5 +1,5 @@
 """
-Fractionné (Trail Hub Center, étape 3.5, bloc 14) : court ou long, à plat
+Fractionné (Trail Master Hub Pro, étape 3.5, bloc 14) : court ou long, à plat
 ou en côte.
 
 Fenêtre « ⏱ Fractionné », quatre onglets :

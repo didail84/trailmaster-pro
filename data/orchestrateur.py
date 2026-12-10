@@ -1,7 +1,7 @@
 """Ancien emplacement de orchestrateur, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/services/orchestrateur.py (noyau de
-Trail Hub Center). Importer « data.orchestrateur » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.orchestrateur » donne exactement le même module.
 """
 import sys
 

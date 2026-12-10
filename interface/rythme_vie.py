@@ -1,7 +1,7 @@
 """Ancien emplacement de rythme_vie, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/sante/rythme_vie.py (noyau de
-Trail Hub Center). Importer « interface.rythme_vie » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.rythme_vie » donne exactement le même module.
 """
 import sys
 

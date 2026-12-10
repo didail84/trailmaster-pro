@@ -1,7 +1,7 @@
 """Ancien emplacement de analyse_technique, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/ia/analyse_technique.py (noyau de
-Trail Hub Center). Importer « interface.analyse_technique » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.analyse_technique » donne exactement le même module.
 """
 import sys
 

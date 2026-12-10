@@ -165,7 +165,7 @@ def estimer_temps_course(athlete_id, distance_km, denivele_m, date_course=None, 
                     estimation_finale = estimation_brute * ratio_moyen
                     ajustement_saison = True
 
-    # Dispersion de tes sorties autour du modèle (Trail Hub Center, étape 3) :
+    # Dispersion de tes sorties autour du modèle (Trail Master Hub Pro, étape 3) :
     # rapport temps réel / temps du modèle, sur les sorties d'au moins un
     # tiers de la distance visée (les plus parlantes pour cette course).
     ratios = []

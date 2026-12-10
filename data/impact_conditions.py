@@ -1,7 +1,7 @@
 """Ancien emplacement de impact_conditions, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/impact_conditions.py (noyau de
-Trail Hub Center). Importer « data.impact_conditions » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.impact_conditions » donne exactement le même module.
 """
 import sys
 

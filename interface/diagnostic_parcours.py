@@ -1,5 +1,5 @@
 """
-Écran « Diagnostic de parcours » (Trail Hub Center, étape 3.2), onglet de
+Écran « Diagnostic de parcours » (Trail Master Hub Pro, étape 3.2), onglet de
 Cartes & Traces : la difficulté d'un tracé (km-effort, catégorie ITRA,
 pentes, D+ par quart, montées, technicité estimée) et, au choix, sa
 comparaison avec un second tracé. Tous les calculs viennent de

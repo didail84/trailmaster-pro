@@ -1,5 +1,5 @@
 """
-TrailMaster Pro
+Trail Master Hub Pro
 Bloc 35 — Orchestrateur central
 
 Première version :
@@ -35,7 +35,7 @@ class EtatAthlete:
 
 class Orchestrateur:
     """
-    Chef d'orchestre central de TrailMaster Pro.
+    Chef d'orchestre central de Trail Master Hub Pro.
 
     Cette première version est volontairement passive :
     elle lit les données mais ne les modifie pas.

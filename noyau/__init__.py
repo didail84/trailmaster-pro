@@ -1,5 +1,5 @@
 """
-Noyau de Trail Hub Center — tous les calculs et services, sans aucune
+Noyau de Trail Master Hub Pro — tous les calculs et services, sans aucune
 interface graphique.
 
 Règle d'architecture (vérifiée par tests/test_architecture.py) :

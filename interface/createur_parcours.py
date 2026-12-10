@@ -237,7 +237,7 @@ class CreateurParcours(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle("TrailMaster Pro – Créer un parcours")
+        self.setWindowTitle("Trail Master Hub Pro – Créer un parcours")
         self.resize(1350, 900)
         self.setMinimumSize(1050, 700)
 

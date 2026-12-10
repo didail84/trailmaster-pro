@@ -49,7 +49,7 @@ def _tableau(entetes, lignes, largeurs=None):
 
 
 def _pied():
-    return f"<p style='color:#888;font-size:8pt;margin-top:14px'>Trail Hub Center · imprimé le {date.today().strftime('%d/%m/%Y')}</p></div>"
+    return f"<p style='color:#888;font-size:8pt;margin-top:14px'>Trail Master Hub Pro · imprimé le {date.today().strftime('%d/%m/%Y')}</p></div>"
 
 
 def rendre(chemin, titre, contenu, paysage=False):

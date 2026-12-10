@@ -1,6 +1,6 @@
 # Composants tiers
 
-TrailMaster Pro est sous licence MIT (voir `LICENSE`). Il embarque ou utilise :
+Trail Master Hub Pro est sous licence MIT (voir `LICENSE`). Il embarque ou utilise :
 
 | Composant | Usage | Licence |
 |---|---|---|

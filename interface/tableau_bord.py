@@ -81,7 +81,7 @@ class TableauBord(QMainWindow):
 
         charger_polices()
 
-        self.setWindowTitle("TrailMaster Pro - Tableau de bord")
+        self.setWindowTitle("Trail Master Hub Pro - Tableau de bord")
         self.resize(1200, 800)
 
         self.athlete_actif_id = None
@@ -300,7 +300,7 @@ class TableauBord(QMainWindow):
         titre.setObjectName("titre")
 
         bienvenue = QLabel(
-            "Bienvenue dans TrailMaster Pro — centre de pilotage de l'entraînement."
+            "Bienvenue dans Trail Master Hub Pro — centre de pilotage de l'entraînement."
         )
         bienvenue.setObjectName("bienvenue")
 
@@ -412,7 +412,7 @@ class TableauBord(QMainWindow):
         self._minuterie_etat.start()
         QTimer.singleShot(1200, self._ajustement_matin)
         QTimer.singleShot(7000, self._synchro_garmin_auto)
-        # Trail Hub Center : les sorties reçues sont analysées sans clic (interface/analyse_auto.py)
+        # Trail Master Hub Pro : les sorties reçues sont analysées sans clic (interface/analyse_auto.py)
         if not os.environ.get("TRAILHUB_SANS_ANALYSE_AUTO"):
             from interface.analyse_auto import service as service_analyses
             service_analyses().demarrer()

@@ -35,7 +35,7 @@ class _EcranAthlete(QMainWindow):
 
     def __init__(self, titre, sous_titre, athlete_id_initial=None):
         super().__init__()
-        self.setWindowTitle(f"TrailMaster Pro – {titre}")
+        self.setWindowTitle(f"Trail Master Hub Pro – {titre}")
         self.resize(1300, 900)
         self.setMinimumSize(1050, 700)
 

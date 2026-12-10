@@ -1,4 +1,4 @@
-# TrailMaster Pro
+# Trail Master Hub Pro
 
 Logiciel gratuit et open source de **suivi d'entraînement trail running** pour Mac, Windows et Linux.
 Tes données restent **sur ton ordinateur** : pas de compte, pas de serveur, pas d'abonnement.
@@ -34,17 +34,17 @@ Pas besoin d'installer Python.
 ### Windows
 1. Double-clique sur le fichier `.exe`.
 2. Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires** → **Exécuter quand même** (l'appli n'est pas signée par un certificat payant).
-3. Suis l'installation : TrailMaster Pro apparaît dans le menu Démarrer (et sur le Bureau si tu as coché la case).
+3. Suis l'installation : Trail Master Hub Pro apparaît dans le menu Démarrer (et sur le Bureau si tu as coché la case).
 
 ### Mac
-1. Ouvre le `.dmg` et fais glisser **TrailMaster Pro** dans **Applications** (remplace l'ancienne version s'il y en a une).
+1. Ouvre le `.dmg` et fais glisser **Trail Master Hub Pro** dans **Applications** (remplace l'ancienne version s'il y en a une).
 2. La première fois : dans Applications, **clic droit (ou Ctrl-clic) → Ouvrir** → **Ouvrir**.
 3. Si macOS dit que l'app est « endommagée » : ouvre le Terminal et tape
    `xattr -cr "/Applications/TrailMaster Pro.app"`, puis relance.
 
 ### Linux
 1. **AppImage** (toutes distributions) : rends le fichier exécutable (clic droit → Propriétés → *Autoriser l'exécution*, ou `chmod +x`), puis double-clique dessus.
-2. **.deb** (Ubuntu, Debian, Mint) : double-clic pour l'ouvrir dans la logithèque, ou `sudo apt install ./TrailMasterPro-xx-linux-amd64.deb`. Trail Hub Center apparaît dans le menu des applications.
+2. **.deb** (Ubuntu, Debian, Mint) : double-clic pour l'ouvrir dans la logithèque, ou `sudo apt install ./TrailMasterPro-xx-linux-amd64.deb`. Trail Master Hub Pro apparaît dans le menu des applications.
 3. Depuis les sources : `./Installer_Linux.sh` (environnement Python à part, commande `trailhub-center` et entrée de menu).
 4. Les mots de passe (serveur du club, e-mails) vont dans le trousseau GNOME ou KDE.
 
@@ -109,7 +109,7 @@ MIT, voir `LICENSE`. Composants tiers : `THIRD_PARTY_NOTICES.md`.
 
 ## Contrôle qualité
 
-TrailMaster Pro embarque le module **Contrôle qualité** du socle commun (`interface/qualite.py`, cas dans `interface/qualite_cas.py`).
+Trail Master Hub Pro embarque le module **Contrôle qualité** du socle commun (`interface/qualite.py`, cas dans `interface/qualite_cas.py`).
 
 - **Dans le logiciel** : **Ctrl+Maj+Q** (ou palette Ctrl+K › « Qualité »). Onglets : banc d'essai, garde-fous (VMA, VO2max ou charge impossibles signalés pendant l'utilisation), sources des formules avec date de vérification, **Signaler une erreur** (rapport copié pour Claude + signalement GitHub pré-rempli).
 - **Banc d'essai complet** : `python banc_essai.py` (formules comparées aux tables publiées, double calcul, limites humaines). Écrit `controle-qualite.json`.

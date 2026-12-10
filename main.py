@@ -9,7 +9,7 @@ FICHIER_ERREUR = Path.home() / "TrailHubCenter_erreur_demarrage.txt"
 
 
 def _signaler_erreur_demarrage(erreur):
-    texte = (f"Trail Hub Center n'a pas pu démarrer ({datetime.now():%d/%m/%Y %H:%M}).\n"
+    texte = (f"Trail Master Hub Pro n'a pas pu démarrer ({datetime.now():%d/%m/%Y %H:%M}).\n"
              f"Python {sys.version.split()[0]} · {sys.platform}\n\n"
              + "".join(traceback.format_exception(type(erreur), erreur, erreur.__traceback__)))
     try:
@@ -20,7 +20,7 @@ def _signaler_erreur_demarrage(erreur):
     try:
         from PySide6.QtWidgets import QApplication, QMessageBox
         appli = QApplication.instance() or QApplication(sys.argv)
-        boite = QMessageBox(QMessageBox.Icon.Critical, "Trail Hub Center ne démarre pas",
+        boite = QMessageBox(QMessageBox.Icon.Critical, "Trail Master Hub Pro ne démarre pas",
                             f"{type(erreur).__name__} : {erreur}\n\n"
                             f"Le détail a été enregistré dans :\n{FICHIER_ERREUR}\n\n"
                             "Envoie ce fichier (ou une capture de ce message) pour que la cause soit corrigée. "

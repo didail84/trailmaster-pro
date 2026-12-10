@@ -1,5 +1,5 @@
 """
-Banc d'essai complet de TrailMaster Pro — à lancer avant chaque version :
+Banc d'essai complet de Trail Master Hub Pro — à lancer avant chaque version :
 
     python banc_essai.py
 
@@ -25,7 +25,7 @@ def principal():
     Q.ecrire_rapport_json("controle-qualite.json", rapport)
     print()
     print(("✔ BANC D’ESSAI RÉUSSI" if rapport["ok"] else "✘ BANC D’ESSAI EN ÉCHEC — la version ne doit pas être livrée")
-          + f" — TrailMaster Pro {rapport['version']}")
+          + f" — Trail Master Hub Pro {rapport['version']}")
     return 0 if rapport["ok"] else 1
 
 

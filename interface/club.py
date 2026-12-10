@@ -1,5 +1,5 @@
 """
-Espace Club (Trail Hub Center, étape 4.1) : le club, ses adhérents et
+Espace Club (Trail Master Hub Pro, étape 4.1) : le club, ses adhérents et
 leurs licences FFA, les cotisations, les groupes, l'import HelloAsso ou
 SI-FFA. Un adhérent est une fiche Personne avec le rôle « licencié » : la
 même personne peut être coureur dans Trail Hub, parent d'un enfant du club

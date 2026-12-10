@@ -1,7 +1,7 @@
 """Ancien emplacement de generateur_ultra, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/generateur_ultra.py (noyau de
-Trail Hub Center). Importer « interface.generateur_ultra » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.generateur_ultra » donne exactement le même module.
 """
 import sys
 

@@ -33,7 +33,7 @@ class CalendrierSommeil(QDialog):
     def __init__(self, athlete_id, parent=None):
         super().__init__(parent)
         self.athlete_id = athlete_id
-        self.setWindowTitle("TrailMaster Pro – Calendrier du sommeil")
+        self.setWindowTitle("Trail Master Hub Pro – Calendrier du sommeil")
         self.resize(950, 650)
 
         aujourd_hui = date.today()

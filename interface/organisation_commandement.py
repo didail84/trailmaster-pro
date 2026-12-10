@@ -1,5 +1,5 @@
 """
-Jour de course (Trail Hub Center, étape 6) — onglet « 🧭 Jour de course » de la fenêtre Organisation :
+Jour de course (Trail Master Hub Pro, étape 6) — onglet « 🧭 Jour de course » de la fenêtre Organisation :
 tableau de commandement du PC course (coureurs en course, à chercher, hors délai, arrivés, abandons),
 points de contrôle et pointages, incidents et leur suivi, bénévoles présents à leur poste, carte
 schématique, Trail Live (page publique des proches, positions importées d'un traceur).

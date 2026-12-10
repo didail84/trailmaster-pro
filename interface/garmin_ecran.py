@@ -38,7 +38,7 @@ class GarminEcran(QMainWindow):
 
     def __init__(self, athlete_id_initial=None):
         super().__init__()
-        self.setWindowTitle("TrailMaster Pro – Garmin Connect")
+        self.setWindowTitle("Trail Master Hub Pro – Garmin Connect")
         self.resize(1000, 820)
         self.setMinimumSize(760, 600)
         self.etat = {}

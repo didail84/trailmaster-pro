@@ -81,7 +81,7 @@ def exporter(personne_id, contenu=None):
     p = {
         "format": FORMAT, "version_format": VERSION_FORMAT,
         "cree_le": datetime.now().isoformat(timespec="seconds"),
-        "logiciel": f"Trail Hub Center {_version_logiciel()}".strip(),
+        "logiciel": f"Trail Master Hub Pro {_version_logiciel()}".strip(),
         "contenu": [k for k, v in choix.items() if v],
         "personne": {k: v for k, v in personne.items() if v not in (None, "")},
         "roles": f["roles"],
@@ -129,12 +129,12 @@ def ecrire_fichier(chemin, passeport):
 def valider(p):
     """Contrôle la forme d'un passeport ; lève ErreurPasseport avec un message clair."""
     if not isinstance(p, dict) or p.get("format") != FORMAT:
-        raise ErreurPasseport("Ce fichier n'est pas un passeport coureur Trail Hub Center.")
+        raise ErreurPasseport("Ce fichier n'est pas un passeport coureur Trail Master Hub Pro.")
     v = p.get("version_format")
     if not isinstance(v, int) or v < 1:
         raise ErreurPasseport("Version du passeport illisible.")
     if v > VERSION_FORMAT:
-        raise ErreurPasseport("Ce passeport a été créé par une version plus récente de Trail Hub Center : "
+        raise ErreurPasseport("Ce passeport a été créé par une version plus récente de Trail Master Hub Pro : "
                               "mets le logiciel à jour pour l'importer.")
     per = p.get("personne")
     if not isinstance(per, dict) or not str(per.get("nom") or "").strip():

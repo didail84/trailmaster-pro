@@ -1,7 +1,7 @@
 """Ancien emplacement de export_fit_seance, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/export_fit_seance.py (noyau de
-Trail Hub Center). Importer « data.export_fit_seance » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.export_fit_seance » donne exactement le même module.
 """
 import sys
 

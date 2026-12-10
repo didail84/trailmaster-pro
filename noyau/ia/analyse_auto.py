@@ -1,5 +1,5 @@
 """
-Analyses automatiques des sorties (Trail Hub Center).
+Analyses automatiques des sorties (Trail Master Hub Pro).
 
 Dès qu'une sortie arrive (import FIT/GPX, Garmin, Strava, montre USB,
 saisie à la main, suivi en direct…), elle reçoit son analyse sans que

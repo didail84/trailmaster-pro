@@ -224,7 +224,7 @@ def test_client_et_bascule(serveur_a_part):
     from noyau.donnees import club as dclub
     port, emp, (a, b, ea, eb, ep, comptes) = serveur_a_part
     cl = C.Client(f"https://127.0.0.1:{port}")
-    assert cl.info()["application"] == "Trail Hub Center" and cl.empreinte == emp
+    assert cl.info()["application"] == "Trail Master Hub Pro" and cl.empreinte == emp
     url = f"https://127.0.0.1:{port}"
     with pytest.raises(C.ErreurServeur):
         cl.connecter("bureau.a", "faux")

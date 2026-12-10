@@ -569,7 +569,7 @@ class DialogueDetailSortie(QDialog):
         if trouve:
             self._analyse_ia_reussie((trouve[0], True))
         elif analyse_auto.actif():
-            # Trail Hub Center : pas d'analyse encore → elle se fait toute seule (IA si une clé
+            # Trail Master Hub Pro : pas d'analyse encore → elle se fait toute seule (IA si une clé
             # est réglée, sinon analyse hors ligne par les règles du logiciel).
             self.zone_texte_ia.setPlainText("⏳ Analyse automatique de la sortie en cours…")
             self.bouton_regenerer_ia.setEnabled(False)
