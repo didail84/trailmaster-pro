@@ -1,7 +1,7 @@
 """Ancien emplacement de metriques, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/metriques.py (noyau de
-Trail Hub Center). Importer « data.metriques » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.metriques » donne exactement le même module.
 """
 import sys
 

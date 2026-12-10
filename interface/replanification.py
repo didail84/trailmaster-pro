@@ -1,7 +1,7 @@
 """Ancien emplacement de replanification, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/replanification.py (noyau de
-Trail Hub Center). Importer « interface.replanification » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.replanification » donne exactement le même module.
 """
 import sys
 

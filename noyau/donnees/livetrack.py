@@ -348,7 +348,7 @@ def exporter():
     ts = [{"uuid": l[0], "coureur": l[1], "fait_le": l[2], "resultats": json.loads(l[3] or "{}"), "note": l[4]}
           for l in base.lire_tous("SELECT t.uuid, c.uuid, t.fait_le, t.resultats_json, t.note FROM livetrack_tests t "
                                   "JOIN livetrack_coureurs c ON c.id = t.coureur_id ORDER BY t.id")]
-    return {"logiciel": "Trail Hub Center", "module": "livetrack_coach", "version": 1, "exporte_le": _maintenant(),
+    return {"logiciel": "Trail Master Hub Pro", "module": "livetrack_coach", "version": 1, "exporte_le": _maintenant(),
             "coureurs": cs, "suivis": sv, "tests": ts}
 
 

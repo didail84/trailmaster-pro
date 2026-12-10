@@ -78,7 +78,7 @@ class ConteneurOnglets(QMainWindow):
 
         super().__init__()
         charger_polices()
-        self.setWindowTitle(f"TrailMaster Pro – {titre}")
+        self.setWindowTitle(f"Trail Master Hub Pro – {titre}")
         self.resize(1350, 950)
         self.setMinimumSize(1050, 700)
 

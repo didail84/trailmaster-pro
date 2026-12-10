@@ -1,7 +1,7 @@
 """Ancien emplacement de date_utils, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/outils/date_utils.py (noyau de
-Trail Hub Center). Importer « interface.date_utils » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.date_utils » donne exactement le même module.
 """
 import sys
 

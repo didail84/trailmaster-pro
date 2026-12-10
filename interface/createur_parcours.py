@@ -237,7 +237,7 @@ class CreateurParcours(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle("TrailMaster Pro – Créer un parcours")
+        self.setWindowTitle("Trail Master Hub Pro – Créer un parcours")
         self.resize(1350, 900)
         self.setMinimumSize(1050, 700)
 
@@ -310,6 +310,10 @@ class CreateurParcours(QMainWindow):
         # dans carte_reelle.py).
         self.vue_web.settings().setAttribute(
             QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True
+        )
+        # Les versions récentes de Qt bloquent sinon le chargement de leaflet.js (fichier local) : carte vide, « L is not defined »
+        self.vue_web.settings().setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True
         )
         carte_layout.addWidget(self.vue_web)
         principal.addWidget(cadre_carte, 1)

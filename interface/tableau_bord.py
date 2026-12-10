@@ -81,7 +81,7 @@ class TableauBord(QMainWindow):
 
         charger_polices()
 
-        self.setWindowTitle("TrailMaster Pro - Tableau de bord")
+        self.setWindowTitle("Trail Master Hub Pro - Tableau de bord")
         self.resize(1200, 800)
 
         self.athlete_actif_id = None
@@ -300,7 +300,7 @@ class TableauBord(QMainWindow):
         titre.setObjectName("titre")
 
         bienvenue = QLabel(
-            "Bienvenue dans TrailMaster Pro — centre de pilotage de l'entraînement."
+            "Bienvenue dans Trail Master Hub Pro — centre de pilotage de l'entraînement."
         )
         bienvenue.setObjectName("bienvenue")
 
@@ -351,6 +351,7 @@ class TableauBord(QMainWindow):
         self._construire_widgets_dashboard(contenu_layout)
         self._installer_raccourcis()
         QTimer.singleShot(2500, self, lambda: self.verifier_maj_maintenant(silencieux=True))
+        QTimer.singleShot(4000, self, self._demarrer_qualite)
 
         # Ajout au layout principal
         menu_scroll = QScrollArea()
@@ -411,7 +412,7 @@ class TableauBord(QMainWindow):
         self._minuterie_etat.start()
         QTimer.singleShot(1200, self._ajustement_matin)
         QTimer.singleShot(7000, self._synchro_garmin_auto)
-        # Trail Hub Center : les sorties reçues sont analysées sans clic (interface/analyse_auto.py)
+        # Trail Master Hub Pro : les sorties reçues sont analysées sans clic (interface/analyse_auto.py)
         if not os.environ.get("TRAILHUB_SANS_ANALYSE_AUTO"):
             from interface.analyse_auto import service as service_analyses
             service_analyses().demarrer()
@@ -1862,6 +1863,8 @@ class TableauBord(QMainWindow):
             ("Action  ·  Fenêtre unique / fenêtres séparées", "fenetre unique separees", self.basculer_fenetre_unique),
             ("Action  ·  Basculer Simple / Complet", "affichage mode simple complet", self.basculer_mode_affichage),
             ("Action  ·  Vérifier les mises à jour", "version maj", self.verifier_maj_maintenant),
+            ("Qualité  ·  Contrôle qualité (banc d’essai, garde-fous, sources)", "qualite fiabilite verifier test banc", self.ouvrir_controle_qualite),
+            ("Qualité  ·  Signaler une erreur", "erreur bug probleme faux signaler", lambda: self.ouvrir_controle_qualite(signaler=True)),
             ("Aide  ·  Raccourcis clavier", "aide clavier", self.afficher_aide_raccourcis),
         ]
         return c
@@ -1876,6 +1879,20 @@ class TableauBord(QMainWindow):
             else:
                 sorties.append((f"{categorie}  ·  {nom}   ({date[:10]})", self.ouvrir_recherche_globale))
         return sorties
+
+    def ouvrir_controle_qualite(self, signaler=False):
+        from interface.qualite_ecran import DialogueQualite
+        d = DialogueQualite(self)
+        if signaler:
+            d.onglets.setCurrentIndex(3)
+        d.exec()
+
+    def _demarrer_qualite(self):
+        try:
+            from interface.qualite_ecran import demarrer
+            demarrer(self)
+        except Exception as e:  # le contrôle qualité ne doit jamais empêcher le logiciel de marcher
+            print("Contrôle qualité indisponible :", e)
 
     def ouvrir_palette_commandes(self):
         PaletteCommandes(self, self.liste_commandes(), self._chercheur_palette).exec()
@@ -1966,6 +1983,7 @@ class TableauBord(QMainWindow):
             "Ctrl+N": self.nouvelle_activite,
             "Ctrl+F": self.ouvrir_recherche_globale,
             "Ctrl+/": self.afficher_aide_raccourcis,
+            "Ctrl+Shift+Q": self.ouvrir_controle_qualite,
             "Esc": self._echap,
         }
         entrees = self._entrees_ecrans()

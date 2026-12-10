@@ -144,7 +144,7 @@ class CalendrierActivites(QDialog):
         super().__init__(parent)
         self.athlete_id = athlete_id
         self.au_changement = au_changement
-        self.setWindowTitle("TrailMaster Pro – Calendrier des sorties")
+        self.setWindowTitle("Trail Master Hub Pro – Calendrier des sorties")
         self.resize(1150, 780)
 
         self.mode = "Mois"

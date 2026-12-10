@@ -314,18 +314,18 @@ def proposer_mise_a_jour_relais(parent, resultat):
     action, detail = RC.plan_installation(chemin)
     if action == "remplacer_appimage":
         RC.remplacer_appimage(chemin, detail)
-        QMessageBox.information(parent, "Mise à jour", "Nouvelle version installée. Trail Hub Center redémarre ; "
+        QMessageBox.information(parent, "Mise à jour", "Nouvelle version installée. Trail Master Hub Pro redémarre ; "
                                 "l'ancienne version est gardée à côté (retour arrière possible dans Réglages).")
         QProcess.startDetached(detail, [])
         QApplication.quit()
     elif action == "lancer":
-        QMessageBox.information(parent, "Mise à jour", "L'installation va se lancer ; Trail Hub Center se ferme "
+        QMessageBox.information(parent, "Mise à jour", "L'installation va se lancer ; Trail Master Hub Pro se ferme "
                                 "puis se rouvre à jour. Tes données ne sont pas touchées.")
         QProcess.startDetached(detail[0], detail[1:])
         QApplication.quit()
     elif action == "ouvrir":
         QDesktopServices.openUrl(QUrl.fromLocalFile(detail))
-        QMessageBox.information(parent, "Mise à jour", ("Glisse Trail Hub Center dans Applications (remplacer), puis "
+        QMessageBox.information(parent, "Mise à jour", ("Glisse Trail Master Hub Pro dans Applications (remplacer), puis "
                                                         "rouvre-le." if detail.endswith(".dmg") else
                                                         "Clique « Installer » dans la logithèque, puis rouvre Trail Hub "
                                                         "Center.") + " Tes données ne sont pas touchées.")

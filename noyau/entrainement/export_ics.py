@@ -95,7 +95,7 @@ def generer_ics(athlete_id, plan_id=None, seulement_a_venir=True):
     corps = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//TrailMaster Pro//Export séances//FR",
+        "PRODID:-//Trail Master Hub Pro//Export séances//FR",
         "CALSCALE:GREGORIAN",
     ]
 

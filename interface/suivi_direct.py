@@ -391,7 +391,7 @@ def _page_mobile(token):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>TrailMaster Pro — Suivi en direct</title>
+<title>Trail Master Hub Pro — Suivi en direct</title>
 <style>
   body { background:#15191D; color:#E4E7EA; font-family:-apple-system,sans-serif; margin:0; padding:18px; }
   h1 { font-size:18px; margin-bottom:4px; }
@@ -408,7 +408,7 @@ def _page_mobile(token):
 </style>
 </head>
 <body>
-<h1>TrailMaster Pro — Suivi en direct</h1>
+<h1>Trail Master Hub Pro — Suivi en direct</h1>
 <div id="etat">Prêt à démarrer.</div>
 
 <div class="grille">
@@ -704,7 +704,7 @@ class SuiviDirect(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Suivi en direct")
+        self.setWindowTitle("Trail Master Hub Pro – Suivi en direct")
         self.resize(1000, 800)
         self.setMinimumSize(800, 600)
 
@@ -819,6 +819,10 @@ class SuiviDirect(QMainWindow):
         # par défaut (voir la même remarque dans carte_reelle.py).
         self.vue_web.settings().setAttribute(
             QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True
+        )
+        # Les versions récentes de Qt bloquent sinon le chargement de leaflet.js (fichier local) : carte vide, « L is not defined »
+        self.vue_web.settings().setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True
         )
         self.vue_web.loadFinished.connect(self._carte_chargee)
         carte_layout.addWidget(self.vue_web)

@@ -131,7 +131,7 @@ class CarteReelle(QMainWindow):
 
         self._parcours_id_initial = parcours_id_initial
 
-        self.setWindowTitle("TrailMaster Pro – Carte réelle")
+        self.setWindowTitle("Trail Master Hub Pro – Carte réelle")
         self.resize(1300, 900)
         self.setMinimumSize(1000, 700)
 
@@ -203,6 +203,10 @@ class CarteReelle(QMainWindow):
         self.vue_web.settings().setAttribute(
             QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True
         )
+        # Les versions récentes de Qt bloquent sinon le chargement de leaflet.js (fichier local) : carte vide, « L is not defined »
+        self.vue_web.settings().setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessFileUrls, True
+        )
         self.vue_web.loadFinished.connect(self._verifier_chargement)
         carte_layout.addWidget(self.vue_web)
         principal.addWidget(cadre_carte, 1)
@@ -271,7 +275,7 @@ class CarteReelle(QMainWindow):
         if not DOSSIER_LEAFLET.exists():
             self.label_info.setText(
                 f"⚠️ Fichiers Leaflet introuvables ({DOSSIER_LEAFLET}). "
-                "La carte ne peut pas s'afficher — réinstalle TrailMaster Pro depuis le dernier zip."
+                "La carte ne peut pas s'afficher — réinstalle Trail Master Hub Pro depuis le dernier zip."
             )
             return
 

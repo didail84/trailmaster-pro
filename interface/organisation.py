@@ -1,5 +1,5 @@
 """
-Organisation d'un événement (Trail Hub Center, étape 4.4, module
+Organisation d'un événement (Trail Master Hub Pro, étape 4.4, module
 « organisation ») : l'événement et ses épreuves (distance, D+, horaire,
 quota, tarifs, plage de dossards), les inscriptions (saisie, import Njuko
 ou CSV, adhérents du club) contrôlées selon la réglementation FFA, les

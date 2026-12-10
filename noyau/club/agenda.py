@@ -239,7 +239,7 @@ def ics(seances, nom_club="Club", maintenant=None):
     """Texte .ics des séances (dict : uuid ou id, titre, date, heure_debut, heure_fin, lieu, type, groupe,
     entraineur, contenu, annulee). Heures locales (fuseau de Paris)."""
     stamp = (maintenant or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
-    l = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Trail Hub Center//Agenda du club//FR", "CALSCALE:GREGORIAN",
+    l = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Trail Master Hub Pro//Agenda du club//FR", "CALSCALE:GREGORIAN",
          f"X-WR-CALNAME:{_ics_texte(nom_club)}", "X-WR-TIMEZONE:Europe/Paris",
          "BEGIN:VTIMEZONE", "TZID:Europe/Paris",
          "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "DTSTART:19700329T020000",

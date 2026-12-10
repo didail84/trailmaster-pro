@@ -1,5 +1,5 @@
 """
-Stratégie de course (Trail Hub Center, étape 3 — bloc 15 du Master Plan).
+Stratégie de course (Trail Master Hub Pro, étape 3 — bloc 15 du Master Plan).
 
 S'appuie sur le Roadbook de la v108 (tracé, points de passage, barrières,
 nutrition par tronçon) et ajoute :

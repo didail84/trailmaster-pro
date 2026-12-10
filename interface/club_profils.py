@@ -1,5 +1,5 @@
 """
-Profils des licenciés, séances partagées et entraîneurs (Trail Hub Center,
+Profils des licenciés, séances partagées et entraîneurs (Trail Master Hub Pro,
 étape 4.3) — trois onglets de la fenêtre « 🏟️ Club » :
   - 🏅 Licenciés : la fiche de chaque adhérent (catégorie, groupes,
     présences, bilan de saison, records, index ITRA / UTMB / Betrail,

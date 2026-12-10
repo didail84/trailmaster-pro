@@ -230,7 +230,7 @@ def donnees_de(personne_id):
              "photos": "SELECT p.nom_origine, p.prise_le, e.nom AS evenement FROM photos_dossards d JOIN photos_course p ON "
                        "p.id = d.photo_id JOIN evenements e ON e.id = p.evenement_id JOIN epreuves ep ON ep.evenement_id = "
                        "e.id JOIN inscriptions i ON i.epreuve_id = ep.id AND i.dossard = d.dossard WHERE i.personne_id=?"}
-    res = {"export_du": datetime.now().isoformat(timespec="minutes"), "logiciel": "Trail Hub Center"}
+    res = {"export_du": datetime.now().isoformat(timespec="minutes"), "logiciel": "Trail Master Hub Pro"}
     for k, sql in blocs.items():
         try:
             res[k] = lignes(sql)

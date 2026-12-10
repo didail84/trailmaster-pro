@@ -1,6 +1,6 @@
 """
 Script d'import ponctuel du programme Excel (musculation, mobilité,
-proprioception, calendrier 6 mois) vers la base TrailMaster Pro.
+proprioception, calendrier 6 mois) vers la base Trail Master Hub Pro.
 
 Usage : python3 importer_programme_excel.py chemin_vers_fichier.xlsx athlete_id
 """

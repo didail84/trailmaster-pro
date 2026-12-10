@@ -1,7 +1,7 @@
 """Ancien emplacement de generateur_plan, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/generateur_plan.py (noyau de
-Trail Hub Center). Importer « interface.generateur_plan » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.generateur_plan » donne exactement le même module.
 """
 import sys
 

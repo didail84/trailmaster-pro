@@ -1,6 +1,6 @@
 """
 Écran « Personnes » (étape 2.2) : la fiche unique de chaque personne
-connue de Trail Hub Center, avec ses rôles (coureur, licencié, enfant,
+connue de Trail Master Hub Pro, avec ses rôles (coureur, licencié, enfant,
 parent, entraîneur, bénévole, organisateur) et ses liens parent/enfant.
 
 Aucune requête ici : tout passe par noyau/donnees/personnes.py.
@@ -26,7 +26,7 @@ class Personnes(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         # athlete_id_initial : accepté pour ConteneurOnglets ; l'écran liste tout le monde
         super().__init__()
-        self.setWindowTitle("Trail Hub Center – Personnes")
+        self.setWindowTitle("Trail Master Hub Pro – Personnes")
         self.resize(1250, 820)
         self.setMinimumSize(980, 640)
         self.personne_id = None

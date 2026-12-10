@@ -1,7 +1,7 @@
 """Ancien emplacement de coach_du_jour, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/coach_du_jour.py (noyau de
-Trail Hub Center). Importer « data.coach_du_jour » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.coach_du_jour » donne exactement le même module.
 """
 import sys
 

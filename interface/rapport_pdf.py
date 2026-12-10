@@ -212,7 +212,7 @@ def construire_rapport(athlete_id, type_periode="semaine", ref=None):
     {'<h3 style="color:' + ACCENT + ';">Santé et récupération</h3><ul>' + ''.join('<li>' + _html.escape(x) + '</li>' for x in sante) + '</ul>' if sante else ''}
     {'<h3 style="color:#C62828;">Points d&#39;attention</h3><ul>' + ''.join('<li>' + _html.escape(a['message']) + '</li>' for a in alertes) + '</ul>' if alertes else ''}
     {'<h3 style="color:' + ACCENT + ';">Objectifs ' + str(debut.year) + '</h3><ul>' + ''.join('<li>' + _html.escape(o['libelle']) + ' : ' + _f(o['realise'], 0) + ' / ' + _f(o['cible'], 0) + ' ' + o['unite'] + ' (' + str(round(o['pct'])) + ' %)</li>' for o in objectifs) + '</ul>' if objectifs else ''}
-    <p style="color:#999; font-size:8pt;">Rapport généré localement par TrailMaster Pro. Les indicateurs de charge et de forme sont des repères d'entraînement, pas un avis médical.</p>
+    <p style="color:#999; font-size:8pt;">Rapport généré localement par Trail Master Hub Pro. Les indicateurs de charge et de forme sont des repères d'entraînement, pas un avis médical.</p>
     </body></html>
     """
     return html, images

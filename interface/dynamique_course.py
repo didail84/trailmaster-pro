@@ -1,7 +1,7 @@
 """Ancien emplacement de dynamique_course, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/traces/dynamique_course.py (noyau de
-Trail Hub Center). Importer « interface.dynamique_course » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.dynamique_course » donne exactement le même module.
 """
 import sys
 

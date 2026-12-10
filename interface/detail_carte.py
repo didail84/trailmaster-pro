@@ -170,7 +170,7 @@ class DialogueDetailCarte(QDialog):
         self._ouvrir_page = ouvrir_page
 
         titre, explication = EXPLICATIONS.get(cle, (cle, ""))
-        self.setWindowTitle(f"TrailMaster Pro — {titre.title()}")
+        self.setWindowTitle(f"Trail Master Hub Pro — {titre.title()}")
         self.resize(860, 640)
         self._appliquer_style()
 
@@ -468,7 +468,7 @@ class DialogueAlertes(QDialog):
 
     def __init__(self, athlete_id, ouvrir_page=None, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("TrailMaster Pro — Alertes proactives")
+        self.setWindowTitle("Trail Master Hub Pro — Alertes proactives")
         self.resize(720, 520)
         self._ouvrir_page = ouvrir_page
         self.setStyleSheet(f"""

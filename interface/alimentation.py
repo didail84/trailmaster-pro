@@ -292,7 +292,7 @@ class AlimentationFenetre(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
         charger_polices()
-        self.setWindowTitle("TrailMaster Pro – Alimentation")
+        self.setWindowTitle("Trail Master Hub Pro – Alimentation")
         self.resize(1350, 950)
         self.setMinimumSize(1050, 700)
 

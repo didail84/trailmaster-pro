@@ -1,7 +1,7 @@
 """Ancien emplacement de meteo, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/outils/meteo.py (noyau de
-Trail Hub Center). Importer « interface.meteo » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.meteo » donne exactement le même module.
 """
 import sys
 

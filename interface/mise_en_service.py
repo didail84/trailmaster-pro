@@ -168,7 +168,7 @@ class RecetteEcran(_Ecran):
         lignes_r = [(P._e(x["etape"]), P._e(x["libelle"]), f"<b>{P._e(RE.LIBELLE_ETAT[x['etat']])}</b>",
                      P._e(x["note"] or ""), P._e((x["maj"] or "")[:10])) for x in r["recette"]]
         t = r["total"]
-        html_ = (P._entete("Mise en service de Trail Hub Center", {"nom": "Rapport", "date_debut": r["date"]},
+        html_ = (P._entete("Mise en service de Trail Master Hub Pro", {"nom": "Rapport", "date_debut": r["date"]},
                            f"{t['faits']} essai(s) réussi(s) sur {t['total']}, {t['problemes']} problème(s)")
                  + "<p><b>Contrôles de l'ordinateur</b></p>" + P._tableau(["", "Contrôle", "Résultat"], lignes_c, [5, 30, 65])
                  + "<p><b>Essais pour de vrai</b></p>" + P._tableau(["Étape", "Essai", "État", "Note", "Le"], lignes_r,
@@ -273,7 +273,7 @@ class DonneesEcran(_Ecran):
                    P._e(t["base_legale"]), P._e(t["destinataires"]), P._e(t["duree"])) for t in self._reg]
         html_ = (P._entete("Registre des traitements", {"nom": obtenir_parametre("nom_structure") or "Association",
                                                          "date_debut": __import__("datetime").date.today().isoformat()},
-                           "tenu avec Trail Hub Center")
+                           "tenu avec Trail Master Hub Pro")
                  + "<p>Responsable de traitement : l'association (président). Mesures de sécurité communes : base sur "
                    "l'ordinateur du club ou le NAS, serveur en HTTPS, comptes nominatifs avec rôles, mots de passe protégés, "
                    "journal des accès, sauvegardes.</p>"
@@ -394,7 +394,7 @@ class DonneesEcran(_Ecran):
 class LicencesEcran(_Ecran):
 
     def __init__(self, athlete_id_initial=None):
-        super().__init__("📜  Licences", "Trail Hub Center est un logiciel libre (licence MIT). Il embarque des composants "
+        super().__init__("📜  Licences", "Trail Master Hub Pro est un logiciel libre (licence MIT). Il embarque des composants "
                          "d'autres auteurs, chacun sous sa propre licence.", athlete_id_initial)
         from interface.theme import dossier_racine_ressources
         r = dossier_racine_ressources()

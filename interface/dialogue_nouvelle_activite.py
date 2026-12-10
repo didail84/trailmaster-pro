@@ -30,7 +30,7 @@ class DialogueNouvelleActivite(QDialog):
         self.athlete_id = athlete_id
         self.au_enregistrement = au_enregistrement
 
-        self.setWindowTitle("TrailMaster Pro – Nouvelle sortie")
+        self.setWindowTitle("Trail Master Hub Pro – Nouvelle sortie")
         self.resize(460, 470)
 
         layout = QVBoxLayout(self)

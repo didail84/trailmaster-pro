@@ -12,7 +12,7 @@ def exporter_gpx(nom_parcours, points, chemin_fichier):
 
     lignes = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<gpx version="1.1" creator="TrailMaster Pro" '
+        '<gpx version="1.1" creator="Trail Master Hub Pro" '
         'xmlns="http://www.topografix.com/GPX/1/1">',
         f"  <trk><name>{escape(nom_parcours)}</name><trkseg>",
     ]

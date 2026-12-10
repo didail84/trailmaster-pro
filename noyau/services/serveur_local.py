@@ -68,7 +68,7 @@ def adresse_ip_locale():
 def _generer_page_dashboard(athlete_id):
     athlete = obtenir_athlete_par_id(athlete_id) if athlete_id else None
     if not athlete:
-        return "<html><body><h1>TrailMaster Pro</h1><p>Aucun athlète configuré pour la consultation.</p></body></html>"
+        return "<html><body><h1>Trail Master Hub Pro</h1><p>Aucun athlète configuré pour la consultation.</p></body></html>"
 
     colonnes = [
         "id", "nom", "prenom", "age", "sexe", "taille", "poids",
@@ -95,7 +95,7 @@ def _generer_page_dashboard(athlete_id):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrailMaster Pro — {a['prenom']} {a['nom']}</title>
+<title>Trail Master Hub Pro — {a['prenom']} {a['nom']}</title>
 <style>
   body {{ background:#15191D; color:#E4E7EA; font-family:-apple-system,sans-serif; margin:0; padding:20px; }}
   h1 {{ font-size:20px; }}
@@ -113,7 +113,7 @@ def _generer_page_dashboard(athlete_id):
 </style>
 </head>
 <body>
-<h1>🏔️ TrailMaster Pro — {a['prenom']} {a['nom']}</h1>
+<h1>🏔️ Trail Master Hub Pro — {a['prenom']} {a['nom']}</h1>
 <div class="grille">
   <div class="carte" style="border-left:4px solid {couleur_forme};"><div class="titre">Forme du jour</div><div class="valeur" style="color:{couleur_forme};">{forme['score']}/100</div></div>
   <div class="carte" style="border-left:4px solid {couleur_acwr};"><div class="titre">ACWR</div><div class="valeur" style="color:{couleur_acwr};">{acwr_info['acwr'] if acwr_info['acwr'] is not None else '--'}</div></div>

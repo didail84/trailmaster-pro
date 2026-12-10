@@ -1,7 +1,7 @@
 """Ancien emplacement de roadbook, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/course/roadbook.py (noyau de
-Trail Hub Center). Importer « data.roadbook » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.roadbook » donne exactement le même module.
 """
 import sys
 

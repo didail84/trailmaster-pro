@@ -145,7 +145,7 @@ class DialogueCourbesPoidsFatigue(QDialog):
 
     def __init__(self, athlete_id, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("TrailMaster Pro – Courbes poids & récupération")
+        self.setWindowTitle("Trail Master Hub Pro – Courbes poids & récupération")
         self.resize(900, 700)
         self.setStyleSheet(obtenir_style_ecran())
         layout = QVBoxLayout(self)

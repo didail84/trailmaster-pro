@@ -1,5 +1,5 @@
 """
-Modules activables de Trail Hub Center (étape 2.3, bloc 6 du Master Plan).
+Modules activables de Trail Master Hub Pro (étape 2.3, bloc 6 du Master Plan).
 
 Chaque espace (Coureur, Club, Organisation, Analyse) est fait de modules
 qu'on allume ou qu'on éteint dans Réglages > Modules : un coureur seul ne

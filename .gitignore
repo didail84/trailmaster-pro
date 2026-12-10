@@ -22,3 +22,28 @@ dist/
 fabrication.log
 .coverage
 htmlcov/
+interface/assets/version_build.txt
+controle-qualite.json
+
+# Données personnelles : ne JAMAIS publier
+*.db
+*.db-journal
+*.sqlite
+data/photos/
+data/*.json.gz
+*.fit
+*.gpx
+*.xlsx
+export/
+
+.DS_Store
+Thumbs.db
+
+# Clés et réglages locaux : jamais publiés
+.env
+.env.*
+node_modules/
+# Rapport de la série commune (refait à chaque test)
+controle-serie.json
+controle-serie-complete.json
+tests/controle-test-du-test.json

@@ -56,7 +56,7 @@ class Analyses(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Analyses & Coach")
+        self.setWindowTitle("Trail Master Hub Pro – Analyses & Coach")
         self.resize(1300, 900)
         self.setMinimumSize(1050, 700)
 

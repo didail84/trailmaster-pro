@@ -1,7 +1,7 @@
 """Ancien emplacement de records, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/records.py (noyau de
-Trail Hub Center). Importer « interface.records » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.records » donne exactement le même module.
 """
 import sys
 

@@ -1,7 +1,7 @@
 """Ancien emplacement de estimations_basses, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/estimations_basses.py (noyau de
-Trail Hub Center). Importer « interface.estimations_basses » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.estimations_basses » donne exactement le même module.
 """
 import sys
 

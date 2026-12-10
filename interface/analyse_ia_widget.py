@@ -1,9 +1,9 @@
 """
-Carte « 🤖 Analyse IA » (v106, automatique depuis Trail Hub Center) — posée en bas d'un écran
+Carte « 🤖 Analyse IA » (v106, automatique depuis Trail Master Hub Pro) — posée en bas d'un écran
 de résultats. Le logiciel construit le dossier de chiffres de l'écran, puis l'IA le lit (ou un
 résumé local sans clé).
 
-Depuis Trail Hub Center, l'analyse se lance toute seule à l'ouverture de l'écran et quand on
+Depuis Trail Master Hub Pro, l'analyse se lance toute seule à l'ouverture de l'écran et quand on
 change d'athlète (Réglages > Analyse IA > « Analyses automatiques »). Elle attend que les
 chiffres de l'écran aient fini de se charger, et ne rappelle pas l'IA tant qu'ils ne changent
 pas : l'analyse déjà faite est reprise du cache, sans consommer de quota. Tout écran, présent

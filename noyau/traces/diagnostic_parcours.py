@@ -1,6 +1,6 @@
 """
 Diagnostic de difficulté d'un parcours et comparaison de deux tracés
-(Trail Hub Center, étape 3.2 — bloc 16 du Master Plan).
+(Trail Master Hub Pro, étape 3.2 — bloc 16 du Master Plan).
 
 À partir du seul tracé (latitude, longitude, altitude) :
   - distance, D+ et D− sur l'altitude lissée (comme les analyses de sortie),

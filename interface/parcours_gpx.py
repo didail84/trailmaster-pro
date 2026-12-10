@@ -42,7 +42,7 @@ class ParcoursGPX(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle("TrailMaster Pro – Parcours GPX")
+        self.setWindowTitle("Trail Master Hub Pro – Parcours GPX")
         self.resize(1250, 830)
         self.setMinimumSize(1000, 700)
 

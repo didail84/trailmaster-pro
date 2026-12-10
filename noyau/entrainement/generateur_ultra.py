@@ -1,5 +1,5 @@
 """
-Programme Ultra long terme (TrailMaster Pro) — génère un programme
+Programme Ultra long terme (Trail Master Hub Pro) — génère un programme
 progressif de plusieurs mois à plusieurs années vers un objectif long
 (par défaut : un ultra-trail de 60 km dans 2 ans), construit par blocs
 successifs plutôt qu'une seule montée en charge continue :

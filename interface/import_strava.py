@@ -1,7 +1,7 @@
 """Ancien emplacement de import_strava, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/imports/import_strava.py (noyau de
-Trail Hub Center). Importer « interface.import_strava » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.import_strava » donne exactement le même module.
 """
 import sys
 

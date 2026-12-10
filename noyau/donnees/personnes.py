@@ -1,7 +1,7 @@
 """
 Fiche Personne unique et rôles (étape 2.2, bloc 1 du Master Plan).
 
-Une personne n'existe qu'une fois dans Trail Hub Center, quel que soit
+Une personne n'existe qu'une fois dans Trail Master Hub Pro, quel que soit
 le nombre de modules qui la connaissent : coureur, licencié, enfant,
 parent, entraîneur, bénévole, organisateur. Chaque module lit la même
 fiche ; seul le noyau l'écrit (ce module).

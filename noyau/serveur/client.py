@@ -91,7 +91,7 @@ class Client:
     def info(self):
         return self._requete("GET", "/api/info")
 
-    def connecter(self, identifiant, mot_de_passe, appareil="Trail Hub Center (bureau)"):
+    def connecter(self, identifiant, mot_de_passe, appareil="Trail Master Hub Pro (bureau)"):
         r = self._requete("POST", "/api/connexion", {"identifiant": identifiant, "mot_de_passe": mot_de_passe,
                                                      "appareil": appareil})
         if "jeton" not in r:

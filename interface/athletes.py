@@ -47,7 +47,7 @@ class Athletes(QMainWindow):
 
         self.resize(1200, 800)
         self.setMinimumSize(950, 650)
-        self.setWindowTitle("TrailMaster Pro - Athlètes")
+        self.setWindowTitle("Trail Master Hub Pro - Athlètes")
         self._athlete_en_modification = None
 
         central = QWidget()
@@ -127,7 +127,7 @@ class Athletes(QMainWindow):
             f"font-family: '{POLICE_TITRE}'; font-size: 25px; font-weight: 700; color: {PALETTE['texte']};"
         )
         sous_titre = QLabel(
-            "Création et gestion des profils sportifs TrailMaster Pro."
+            "Création et gestion des profils sportifs Trail Master Hub Pro."
         )
         sous_titre.setStyleSheet(f"color: {PALETTE['texte_secondaire']}; font-size: 13.5px;")
 

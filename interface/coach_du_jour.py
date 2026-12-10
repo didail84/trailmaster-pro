@@ -50,7 +50,7 @@ class CoachDuJour(QMainWindow):
 
     def __init__(self, athlete_id_initial=None):
         super().__init__()
-        self.setWindowTitle("TrailMaster Pro – Coach du jour")
+        self.setWindowTitle("Trail Master Hub Pro – Coach du jour")
         self.resize(1200, 900)
         self.setStyleSheet(obtenir_style_ecran())
         self.decision = None

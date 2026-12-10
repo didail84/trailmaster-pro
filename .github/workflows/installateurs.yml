@@ -81,6 +81,14 @@ jobs:
           pip install pytest
           python -m pytest -q -p no:cacheprovider tests
 
+      - name: Banc d'essai (bloque la fabrication si un cas est faux)
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+          QT_QPA_PLATFORM: offscreen
+        run: python banc_essai.py
+
       - name: Fabrication
         shell: bash
         env:

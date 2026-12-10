@@ -1,7 +1,7 @@
 """Ancien emplacement de completer_activites, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/imports/completer_activites.py (noyau de
-Trail Hub Center). Importer « data.completer_activites » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.completer_activites » donne exactement le même module.
 """
 import sys
 

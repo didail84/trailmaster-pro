@@ -1,5 +1,5 @@
 """
-Événements internes de Trail Hub Center.
+Événements internes de Trail Master Hub Pro.
 
 Permet à un module de prévenir les autres qu'une donnée a changé, sans
 les connaître : la base de données annonce « donnees_modifiees », et le

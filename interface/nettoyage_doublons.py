@@ -26,7 +26,7 @@ class NettoyageDoublons(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Nettoyage des doublons")
+        self.setWindowTitle("Trail Master Hub Pro – Nettoyage des doublons")
         self.resize(1200, 800)
         self.setMinimumSize(950, 600)
 

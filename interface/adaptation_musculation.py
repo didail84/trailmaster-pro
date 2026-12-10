@@ -1,7 +1,7 @@
 """Ancien emplacement de adaptation_musculation, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/adaptation_musculation.py (noyau de
-Trail Hub Center). Importer « interface.adaptation_musculation » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.adaptation_musculation » donne exactement le même module.
 """
 import sys
 

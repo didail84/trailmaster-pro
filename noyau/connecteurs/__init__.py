@@ -1,5 +1,5 @@
 """
-Connecteurs Claude : le pont entre Trail Hub Center et les connecteurs de Claude
+Connecteurs Claude : le pont entre Trail Master Hub Pro et les connecteurs de Claude
 (Strava, Garmin via Running Workout, AllTrails, TrailSync, Google Agenda, Gmail,
 Spotify, Google Drive).
 

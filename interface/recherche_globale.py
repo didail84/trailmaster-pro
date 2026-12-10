@@ -65,7 +65,7 @@ class RechercheGlobale(QMainWindow):
         creer_base_de_donnees()
         charger_polices()
 
-        self.setWindowTitle("TrailMaster Pro – Recherche globale")
+        self.setWindowTitle("Trail Master Hub Pro – Recherche globale")
         self.resize(1000, 700)
         self.setMinimumSize(800, 550)
 

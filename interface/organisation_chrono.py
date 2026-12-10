@@ -1,5 +1,5 @@
 """
-Chrono et classements (Trail Hub Center, étape 4.5) — deux onglets de la
+Chrono et classements (Trail Master Hub Pro, étape 4.5) — deux onglets de la
 fenêtre « 🏁 Organisation » :
   - ⏱️ Chrono : départ réel de chaque épreuve (« top départ »), saisie des
     arrivées au clavier (dossard puis Entrée = l'heure exacte), import d'un

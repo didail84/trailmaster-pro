@@ -44,7 +44,7 @@ class ImportDonnees(QMainWindow):
 
         charger_polices()
 
-        self.setWindowTitle("TrailMaster Pro – Import des données")
+        self.setWindowTitle("Trail Master Hub Pro – Import des données")
         self.resize(1150, 750)
         self.setMinimumSize(950, 650)
 

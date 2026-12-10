@@ -279,7 +279,7 @@ class PontEcran(_EcranConnecteurs):
         a = self._athlete_ou_message()
         if a is None:
             return
-        f, _ = QFileDialog.getOpenFileName(self, "Paquet des connecteurs", "", "Paquet Trail Hub Center (*.json)")
+        f, _ = QFileDialog.getOpenFileName(self, "Paquet des connecteurs", "", "Paquet Trail Master Hub Pro (*.json)")
         if not f:
             return
         try:
@@ -628,7 +628,7 @@ class DemandesEcran(_EcranConnecteurs):
         fin = debut + timedelta(minutes=max(20, s["duree_min"] or 60))
         try:
             D.demander_agenda(a, f"🏃 {s['nom']}", debut.isoformat(), fin.isoformat(),
-                              description=f"Séance prévue dans Trail Hub Center ({s.get('type_seance') or 'course'}).")
+                              description=f"Séance prévue dans Trail Master Hub Pro ({s.get('type_seance') or 'course'}).")
         except R.ErreurConnecteurs as e:
             self._erreur(e)
             return False

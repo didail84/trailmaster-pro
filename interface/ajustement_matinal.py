@@ -1,7 +1,7 @@
 """Ancien emplacement de ajustement_matinal, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/ajustement_matinal.py (noyau de
-Trail Hub Center). Importer « interface.ajustement_matinal » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.ajustement_matinal » donne exactement le même module.
 """
 import sys
 

@@ -31,7 +31,7 @@ class Secteurs(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Secteurs d'entraînement")
+        self.setWindowTitle("Trail Master Hub Pro – Secteurs d'entraînement")
         self.resize(1300, 850)
         self.setMinimumSize(1050, 700)
 

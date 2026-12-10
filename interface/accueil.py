@@ -79,7 +79,7 @@ class Accueil(QMainWindow):
 
         charger_polices()
 
-        self.setWindowTitle("TrailMaster Pro")
+        self.setWindowTitle("Trail Master Hub Pro")
         self.resize(1000, 700)
 
         central = FondPhoto(CHEMIN_PHOTO_DEMARRAGE)

@@ -1,5 +1,5 @@
 """
-Analyse IA des sorties — TrailMaster Pro.
+Analyse IA des sorties — Trail Master Hub Pro.
 
 Utilise l'API Google Gemini (gratuite, quota généreux, aucune carte
 bancaire requise — clé personnelle à récupérer une fois sur

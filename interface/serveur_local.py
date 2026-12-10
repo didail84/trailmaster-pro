@@ -1,7 +1,7 @@
 """Ancien emplacement de serveur_local, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/services/serveur_local.py (noyau de
-Trail Hub Center). Importer « interface.serveur_local » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.serveur_local » donne exactement le même module.
 """
 import sys
 

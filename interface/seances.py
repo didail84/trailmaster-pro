@@ -53,7 +53,7 @@ class Seances(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle("TrailMaster Pro – Séances structurées")
+        self.setWindowTitle("Trail Master Hub Pro – Séances structurées")
         self.resize(1300, 880)
         self.setMinimumSize(1050, 700)
 

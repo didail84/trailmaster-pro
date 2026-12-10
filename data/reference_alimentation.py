@@ -1,7 +1,7 @@
 """Ancien emplacement de reference_alimentation, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/course/reference_alimentation.py (noyau de
-Trail Hub Center). Importer « data.reference_alimentation » donne exactement le même module.
+Trail Master Hub Pro). Importer « data.reference_alimentation » donne exactement le même module.
 """
 import sys
 

@@ -305,7 +305,7 @@ class RecuperationTendances(QMainWindow):
 
     def __init__(self, athlete_id_initial=None):
         super().__init__()
-        self.setWindowTitle("TrailMaster Pro – Récupération & tendances")
+        self.setWindowTitle("Trail Master Hub Pro – Récupération & tendances")
         self.resize(1300, 900)
 
         scroll = QScrollArea()

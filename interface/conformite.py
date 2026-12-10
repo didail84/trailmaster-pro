@@ -1,7 +1,7 @@
 """Ancien emplacement de conformite, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/entrainement/conformite.py (noyau de
-Trail Hub Center). Importer « interface.conformite » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.conformite » donne exactement le même module.
 """
 import sys
 

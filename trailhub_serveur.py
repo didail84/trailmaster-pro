@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Serveur Trail Hub Center (étape 5) — à lancer sur le NAS ou un ordinateur toujours allumé.
+Serveur Trail Master Hub Pro (étape 5) — à lancer sur le NAS ou un ordinateur toujours allumé.
 
     python3 trailhub_serveur.py --base /srv/trailhub/trail_hub.db --creer-admin didier
     python3 trailhub_serveur.py --base /srv/trailhub/trail_hub.db            # démarre (port 8770, HTTPS)
@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Serveur Trail Hub Center")
+    p = argparse.ArgumentParser(description="Serveur Trail Master Hub Pro")
     p.add_argument("--base", required=True, help="chemin de la base SQLite du serveur (créée si besoin)")
     p.add_argument("--port", type=int, default=8770)
     p.add_argument("--hote", default="0.0.0.0", help="adresse d'écoute (0.0.0.0 = tout le réseau local)")

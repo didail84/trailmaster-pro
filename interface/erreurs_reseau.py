@@ -1,7 +1,7 @@
 """Ancien emplacement de erreurs_reseau, gardé pour compatibilité.
 
 Le code est maintenant dans noyau/outils/erreurs_reseau.py (noyau de
-Trail Hub Center). Importer « interface.erreurs_reseau » donne exactement le même module.
+Trail Master Hub Pro). Importer « interface.erreurs_reseau » donne exactement le même module.
 """
 import sys
 

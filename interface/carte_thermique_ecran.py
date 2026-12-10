@@ -28,7 +28,7 @@ class CarteThermiqueEcran(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle("TrailMaster Pro – Carte thermique")
+        self.setWindowTitle("Trail Master Hub Pro – Carte thermique")
         self.resize(1300, 900)
         self.setMinimumSize(1000, 700)
 

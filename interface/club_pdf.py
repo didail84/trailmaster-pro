@@ -60,7 +60,7 @@ def html_recu(club, a):
 la somme de <b>{_euros(a.get('montant_paye'))}</b> pour son adhésion et sa licence de la saison {_e(a.get('saison'))}.</p>
 <table style="margin-top:12px">{tableau}</table>
 <p style="margin-top:40px">Pour le club,<br><b>{_e(club.get('president') or '')}</b></p>
-<p style="color:#777;font-size:9pt;margin-top:60px">Reçu établi avec Trail Hub Center. Ce reçu atteste un paiement ;
+<p style="color:#777;font-size:9pt;margin-top:60px">Reçu établi avec Trail Master Hub Pro. Ce reçu atteste un paiement ;
 il ne vaut pas reçu fiscal pour don.</p>
 </div>"""
 
@@ -129,7 +129,7 @@ def html_feuille_appel(club, seance, lignes):
 {('<p style="color:#555"><i>' + _e(seance['contenu']) + '</i></p>') if seance.get('contenu') else ''}
 <table cellspacing="0" width="100%" style="margin-top:8px;border-collapse:collapse"><tr>{entete}</tr>{corps}</table>
 <p style="color:#555;font-size:9pt;margin-top:10px">P = présent · R = en retard · E = excusé · A = absent.
-À reporter dans Trail Hub Center, onglet Présences. Feuille confidentielle : à ne pas laisser traîner.</p>
+À reporter dans Trail Master Hub Pro, onglet Présences. Feuille confidentielle : à ne pas laisser traîner.</p>
 <p style="margin-top:18px">Entraîneur : ............................................ Signature :</p>
 </div>"""
 
@@ -209,7 +209,7 @@ def html_classement(evenement, epreuve, lignes):
 <p><span style="font-size:15pt;font-weight:bold">{_e(ev.get('nom') or '')}</span><br>
 <b>Classement {_e(epreuve)}</b> · {j.strftime('%d/%m/%Y') if j else ''} · {_e(ev.get('commune') or '')} · {n} classé(s)</p>
 <table cellspacing="0" width="100%" style="border-collapse:collapse"><tr>{entete}</tr>{corps}</table>
-<p style="color:#777;font-size:8pt">Résultats établis avec Trail Hub Center. ABD : abandon · DSQ : disqualifié · NP : non partant.</p>
+<p style="color:#777;font-size:8pt">Résultats établis avec Trail Master Hub Pro. ABD : abandon · DSQ : disqualifié · NP : non partant.</p>
 </div>"""
 
 

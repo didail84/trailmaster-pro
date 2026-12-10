@@ -2,7 +2,7 @@
 Écran générique de type "fiche" : sélecteur d'athlète, formulaire
 d'ajout et tableau listant les entrées existantes, avec suppression.
 
-Utilisé par tous les nouveaux modules simples de TrailMaster Pro
+Utilisé par tous les nouveaux modules simples de Trail Master Hub Pro
 (Sommeil, Blessures, Matériel, Résultats de courses, Zones
 d'entraînement, Nutrition, Objectifs) pour éviter de dupliquer 7 fois
 la même mécanique de formulaire + tableau + CRUD.
@@ -129,7 +129,7 @@ class EcranListe(QMainWindow):
 
         creer_base_de_donnees()
 
-        self.setWindowTitle(f"TrailMaster Pro – {titre}")
+        self.setWindowTitle(f"Trail Master Hub Pro – {titre}")
         self.resize(1200, 780)
         self.setMinimumSize(950, 650)
 

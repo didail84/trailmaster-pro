@@ -1,5 +1,5 @@
 """
-Replanification automatique d'un plan d'entraînement — TrailMaster Pro.
+Replanification automatique d'un plan d'entraînement — Trail Master Hub Pro.
 
 Principe : à la demande (bouton dans l'écran "Plans d'entraînement"),
 on regarde ce qui s'est réellement passé récemment — séances ratées,

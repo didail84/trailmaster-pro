@@ -290,7 +290,7 @@ class HistoriqueActivites(QMainWindow):
     def __init__(self, athlete_id_initial=None):
         super().__init__()
 
-        self.setWindowTitle("TrailMaster Pro – Historique des activités")
+        self.setWindowTitle("Trail Master Hub Pro – Historique des activités")
         self.resize(1300, 850)
         self.setMinimumSize(1000, 650)
 
