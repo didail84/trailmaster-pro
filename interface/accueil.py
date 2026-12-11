@@ -26,6 +26,9 @@ CHEMIN_PHOTO_DEMARRAGE = (
 )
 
 
+
+MENTION_PROPRIETE = "© DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite."
+
 class FondPhoto(QWidget):
     """Fond plein cadre pour l'écran de démarrage : une photo (recadrée
     façon 'cover', comme un fond d'écran) avec un voile sombre dégradé
@@ -170,6 +173,19 @@ class Accueil(QMainWindow):
         layout.addWidget(bouton, alignment=Qt.AlignmentFlag.AlignCenter)
         layout.addSpacing(30)
         layout.addWidget(pied)
+
+        # Mention de propriété (demandée par Didier le 11/12/2026)
+        mention = QLabel(MENTION_PROPRIETE)
+        mention.setObjectName("mention")
+        mention.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        mention.setWordWrap(True)
+        mention.setStyleSheet(f"""
+            font-family: '{POLICE_TEXTE}';
+            font-size: 11.5px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.82);
+        """)
+        layout.addWidget(mention)
 
         # Vérification d'une mise à jour disponible — en arrière-plan,
         # ne retarde jamais l'affichage de cet écran de démarrage, et
