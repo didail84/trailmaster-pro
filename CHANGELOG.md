@@ -1,6 +1,9 @@
 # Historique des versions
 
 ## 101
+- Partager (boutons 📤 🖨 📎 en bas du menu) : envoyer l’écran par WhatsApp ou par mail avec le PDF joint, imprimer avec en-tête et mention ©, documents et photos rangés par dossier, numérisation (scanner de l’ordinateur ou photo) ; contacts communs à tous les logiciels. Raccourcis Ctrl+Maj+E, Ctrl+P, Ctrl+Maj+J.
+- Sauvegarde automatique de la base, une fois par jour et à la fermeture, dans Documents › Didail › Sauvegardes › TrailMaster_Pro (14 gardées).
+- Mention « © DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite. » sur l’écran d’accueil ; licence tous droits réservés.
 - Cartes (créateur de parcours, carte réelle, aperçu au survol, suivi en direct) : elles restaient vides avec les versions récentes de Qt (« L is not defined ») — corrigé.
 - Série de tests commune à tous les logiciels de Didier : fenêtre visitée sans écran, saisies pièges, Internet coupé, sécurité, test du test ; sur Windows, Mac et Linux.
 

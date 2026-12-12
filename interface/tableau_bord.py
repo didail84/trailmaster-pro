@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from PySide6.QtCore import Qt, QTimer, QEvent
-from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QPixmap, QShortcut, QKeySequence
 
 from interface.resultats_courses import ResultatsCourses
 from interface.meteo_ecran import MeteoEcran
@@ -225,6 +225,27 @@ class TableauBord(QMainWindow):
         self.bouton_mode.clicked.connect(self.basculer_mode_affichage)
         carte_athlete_menu_layout.addWidget(self.bouton_mode)
         self._rafraichir_bouton_mode()
+
+        # Partager (socle 3.3) : envoyer, imprimer, documents
+        from interface import partage_qt
+        ligne_partage = QHBoxLayout()
+        ligne_partage.setSpacing(4)
+        for texte_b, aide_b, action_b in (
+            ("📤", "Envoyer l'écran par WhatsApp ou mail (Ctrl+Maj+E)", lambda: partage_qt.envoyer_ecran(self, "TrailMaster Pro", self)),
+            ("🖨", "Imprimer l'écran (Ctrl+P)", lambda: partage_qt.imprimer(self, "TrailMaster Pro", self)),
+            ("📎", "Documents, photos et numérisation (Ctrl+Maj+J)", lambda: partage_qt.documents(self, "TrailMaster Pro")),
+        ):
+            b = QPushButton(texte_b)
+            b.setObjectName("boutonModeAffichage")
+            b.setToolTip(aide_b)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            b.clicked.connect(action_b)
+            ligne_partage.addWidget(b)
+        carte_athlete_menu_layout.addLayout(ligne_partage)
+        for touches, action_b in (("Ctrl+Shift+E", lambda: partage_qt.envoyer_ecran(self, "TrailMaster Pro", self)),
+                                  ("Ctrl+P", lambda: partage_qt.imprimer(self, "TrailMaster Pro", self)),
+                                  ("Ctrl+Shift+J", lambda: partage_qt.documents(self, "TrailMaster Pro"))):
+            QShortcut(QKeySequence(touches), self).activated.connect(action_b)
 
         # U10 — vraie version + mise à jour en un clic
         version = QLabel(f"TrailMaster Pro · {texte_version()}")

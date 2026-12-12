@@ -35,4 +35,17 @@ fenetre = Accueil()
 fenetre.resize(1200, 800)
 fenetre.show()
 
+# Sauvegarde automatique de la base (une fois par jour, au démarrage et à la fermeture) :
+# Documents/Didail/Sauvegardes/TrailMaster_Pro — les 14 plus récentes sont gardées.
+def _sauvegarde_auto(ecart=20):
+    try:
+        from data.database import CHEMIN_BDD
+        from interface.partage_qt import sauvegarde_sqlite
+        sauvegarde_sqlite("TrailMaster Pro", CHEMIN_BDD, ecart_heures=ecart)
+    except Exception:  # la sauvegarde ne doit jamais empêcher le logiciel de démarrer
+        pass
+
+_sauvegarde_auto()
+app.aboutToQuit.connect(lambda: _sauvegarde_auto(ecart=6))
+
 sys.exit(app.exec())
