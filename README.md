@@ -1,9 +1,9 @@
 # TrailMaster Pro
 
-Logiciel gratuit et open source de **suivi d'entraînement trail running** pour Mac, Windows et Linux.
+Logiciel gratuit de **suivi d'entraînement trail running** pour Mac, Windows et Linux.
 Tes données restent **sur ton ordinateur** : pas de compte, pas de serveur, pas d'abonnement.
 
-> Interface en français · Python 3 + PySide6 · licence MIT
+> Interface en français · Python 3 + PySide6 · tous droits réservés
 
 ## Ce que fait le logiciel
 
@@ -105,4 +105,4 @@ Ne joins jamais ta base (`trailmaster.db`) ni tes exports : le fichier `.gitigno
 
 ## Licence
 
-MIT, voir `LICENSE`. Composants tiers : `THIRD_PARTY_NOTICES.md`.
+© DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite. Tous droits réservés, voir `LICENSE`. Composants tiers : `THIRD_PARTY_NOTICES.md`.

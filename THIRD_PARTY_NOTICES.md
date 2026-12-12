@@ -1,6 +1,6 @@
 # Composants tiers
 
-TrailMaster Pro est sous licence MIT (voir `LICENSE`). Il embarque ou utilise :
+TrailMaster Pro est la propriété de Didier Beltran, tous droits réservés (voir `LICENSE`). Les composants ci-dessous gardent leur propre licence. Il embarque ou utilise :
 
 | Composant | Usage | Licence |
 |---|---|---|

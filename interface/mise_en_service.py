@@ -394,7 +394,7 @@ class DonneesEcran(_Ecran):
 class LicencesEcran(_Ecran):
 
     def __init__(self, athlete_id_initial=None):
-        super().__init__("📜  Licences", "Trail Hub Center est un logiciel libre (licence MIT). Il embarque des composants "
+        super().__init__("📜  Licences", "Trail Hub Center : © DIDIER BELTRAN — Toute reproduction et modification du logiciel est interdite (tous droits réservés). Il embarque des composants "
                          "d'autres auteurs, chacun sous sa propre licence.", athlete_id_initial)
         from interface.theme import dossier_racine_ressources
         r = dossier_racine_ressources()
