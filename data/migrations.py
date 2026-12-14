@@ -1481,6 +1481,32 @@ def _m023_survol_3d(cur):
     _ajouter_uuid(cur, "survol_films")
 
 
+# ------------------------------------------------------------------
+# Migration 24 — Suivi trail : séances commentées du tableau de bord Claude
+# ------------------------------------------------------------------
+
+def _m024_suivi_trail(cur):
+    """Séances du « Suivi trail » (tableau de bord tenu avec Claude) : trails, fractionnés, séances de salle et
+    courses, avec leur commentaire. Les relevés du matin vont, eux, dans suivi_corporel comme avant."""
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS suivi_trail_seances (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            athlete_id INTEGER REFERENCES athletes(id) ON DELETE CASCADE,
+            date TEXT NOT NULL,
+            type TEXT NOT NULL,
+            distance_km REAL,
+            dplus INTEGER,
+            duree TEXT,
+            fc_moy INTEGER,
+            charge INTEGER,
+            detail TEXT,
+            source TEXT,
+            importe_le TEXT
+        )""")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_suivi_trail_seances ON suivi_trail_seances(athlete_id, date)")
+    _ajouter_uuid(cur, "suivi_trail_seances")
+
+
 MIGRATIONS = [
     (1, "Identifiant universel (UUID) pour chaque donnée", _m001_identifiants_universels),
     (2, "Fiche Personne unique et rôles", _m002_personnes_et_roles),
@@ -1510,6 +1536,7 @@ MIGRATIONS = [
      _m021_connecteurs_claude),
     (22, "Défis en famille : défis, participants, saisies", _m022_defis_famille),
     (23, "Survol 3D : photos placées sur le parcours, vignettes, films exportés", _m023_survol_3d),
+    (24, "Suivi trail : séances commentées du tableau de bord tenu avec Claude", _m024_suivi_trail),
 ]
 VERSION_LOGICIEL = MIGRATIONS[-1][0]
 

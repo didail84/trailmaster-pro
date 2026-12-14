@@ -1,5 +1,20 @@
 # Historique des versions
 
+## Suivi trail — le tableau de bord tenu avec Claude, dans le logiciel
+- **Nouvel onglet « 📊 Suivi trail »** dans Suivi (juste après « Poids & récupération ») : le tableau de bord tenu chaque matin avec Claude, tel quel :
+  - **cartes** : dernier poids du matin, moyenne des 7 dernières pesées du matin (et son évolution en une semaine), reprise du week-end, jambes et RPE du matin, tour de taille ;
+  - **voyants des règles de récupération** : intensité seulement si les jambes sont à 3/10 ou moins ; pas de jambes en salle la veille d'une sortie et 48 h entre une séance de jambes et la sortie suivante (les écarts des 4 dernières semaines sont signalés) ; reprise du week-end inférieure à +0,5 kg (lundi par rapport au vendredi) ; tour de taille le jeudi ;
+  - **courbes** : poids du matin avec sa moyenne sur 7 pesées, jambes et RPE avec le seuil de 3/10 (30 jours, 90 jours ou tout) ;
+  - **tableaux** : le journal complet et les séances commentées (trails, fractionnés, salle, courses) avec leur détail.
+- **« Importer le suivi Claude »** lit directement `journal.json` et `seances.json` du tableau de bord (ou l'export du logiciel, ou le CSV / Excel du journal) :
+  - le journal va dans les relevés de « Poids & récupération » : rien n'est en double, un relevé déjà présent n'est que complété (aucune case remplie n'est écrasée) ; le texte des jambes est rangé comme avec l'import Excel ;
+  - les séances vont dans une liste dédiée ; une séance est reconnue par sa date et son type (une séance corrigée est mise à jour) ;
+  - valeurs hors bornes (poids de 900 kg, note de 14/10, « NaN ») laissées vides plutôt qu'inventées ; ligne sans date valide ignorée et comptée.
+- **« Exporter »** écrit `journal.json` et `seances.json` exactement au format du tableau de bord, pour l'aller-retour (vérifié : export puis réimport identiques sur les 71 relevés et 30 séances réels).
+- **Page Claude** : rubrique « Suivi trail » (mêmes cartes, voyants, courbes et tableaux), depuis ta base ou en important les deux fichiers dans la page (gardés dans ce navigateur, bouton pour revenir à la base).
+- **Base de données version 24** : séances du suivi trail.
+- **Tests** : `tests/test_suivi_trail.py` (24 cas : valeurs pièges, moyenne et reprise calculées à la main, voyants, import sans doublon, export aller-retour, écran).
+
 ## Survol 3D — le parcours rejoué sur le relief, avec ses compteurs, ses photos et la vidéo
 - **Nouvel écran « 🏔️ Survol 3D »** (Analyse > Survol 3D, et recherche partout) : le tracé posé sur le **relief en 3D** (MapLibre GL, fourni avec le logiciel), fond **satellite IGN** ou **Plan IGN** (gratuits, sans clé), relief Terrain Tiles. Un point avance et la caméra le suit (poursuite inclinée qui tourne dans les virages) ou **vue du dessus** ; départ en survol de l'ensemble du parcours, **tour d'honneur** final. Lecture, pause, vitesse ×10 à ×200 et curseur pour aller à n'importe quel moment.
 - **Compteurs en direct** : temps, distance, altitude, D+ et D− cumulés (altitude lissée, seuil de 3 m), allure glissante sur 200 m, fréquence cardiaque avec sa zone ; tracé coloré par **zones de FC**, **allure** ou **pente** ; **profil du dénivelé** en bas avec curseur et repères des photos ; **récapitulatif** de fin (points haut et bas, plus longue montée, FC max, kilomètre le plus rapide).

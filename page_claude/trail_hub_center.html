@@ -969,7 +969,7 @@ function lireAthlete(idAth) {
   const traces = new Map();
   for (const p of t("parcours_gpx", "id", ["trace_json"])) if (p.activite_id !== null && p.activite_id !== undefined && !traces.has(p.activite_id)) traces.set(p.activite_id, p);
   return {
-    athlete, activites: t("activites", "date DESC"), suivi: t("suivi_corporel", "date"), sommeil: t("sommeil", "date"),
+    athlete, activites: t("activites", "date DESC"), suivi: t("suivi_corporel", "date"), suiviTrail: t("suivi_trail_seances", "date"), sommeil: t("sommeil", "date"),
     recup: t("recuperation_quotidienne", "date"), garmin: t("garmin_quotidien", "date"), blessures: t("blessures", "date_debut DESC"),
     soins: t("soins", "date DESC"), courses: t("courses_calendrier", "date"), resultats: t("resultats_courses", "date DESC"),
     objectifs: t("objectifs", "date_cible"), materiel: t("materiel", "id"), seances: t("seances_structurees", "date_prevue"),
@@ -1185,6 +1185,7 @@ const ICONES = {   /* jeu d'icônes v109 : trait 1,8 sur grille 24, comme le log
   connecteurs: '<path d="M9 3v4M15 3v4"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>',
   sorties: '<path d="M2.5 20 9 9l4 6 3-4 5.5 9z"/><circle cx="17" cy="5" r="2"/>',
   forme: '<path d="M3 17l5-5 4 3 9-9"/><path d="M15 6h6v6"/>',
+  suivitrail: '<path d="M3 20.5h18"/><path d="M4 16l5-5 4 3 7-7.5"/><circle cx="20" cy="6" r="1.6"/>',
   sante: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z"/><path d="M7 12.5h2.5l1.5-2.5 2 4 1.3-1.5H17"/>',
   courses: '<path d="M5 21V3.5"/><path d="M5 4h12l-2.5 3.5L17 11H5"/>',
   jourcourse: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M18.5 6.5l1.5-1.5"/>',
@@ -1206,11 +1207,11 @@ const ICONES = {   /* jeu d'icônes v109 : trait 1,8 sur grille 24, comme le log
 };
 const RUBRIQUES = [
   ["aujourdhui", "Aujourd'hui", "Aujourd'hui"], ["fil", "Fil d'activité", "Fil"], ["connecteurs", "Connecteurs en direct", "Connect."], ["sorties", "Sorties", "Sorties"], ["forme", "Forme et charge", "Forme"],
-  ["sante", "Poids et sommeil", "Santé"], ["courses", "Courses et objectifs", "Courses"], ["jourcourse", "Jour de course", "Jour J"], ["blessures", "Blessures et soins", "Blessures"],
+  ["sante", "Poids et sommeil", "Santé"], ["suivitrail", "Suivi trail", "Suivi"], ["courses", "Courses et objectifs", "Courses"], ["jourcourse", "Jour de course", "Jour J"], ["blessures", "Blessures et soins", "Blessures"],
   ["fractionne", "Fractionné", "Fractionné"], ["duel", "Duel de sorties", "Duel"], ["survol", "Survol 3D", "3D"], ["materiel", "Matériel", "Matériel"], ["nutrition", "Nutrition de course", "Nutrition"], ["defis", "Défis en famille", "Défis"], ["club", "Club", "Club"], ["calendrier", "Calendrier des courses", "Calendrier"], ["organisation", "Organisation", "Organisation"], ["annuaire", "Annuaire trail", "Annuaire"], ["bibliotheque", "Bibliothèque trail", "Livres"], ["analyse", "Analyse", "Analyse"], ["actualites", "Actualités du trail", "Actus"], ["coach", "Demander à Claude", "Claude"],
 ];
 const icone = (k, t = 18) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[k] || ""}</g></svg>`;
-const MODULE_DE_RUBRIQUE = { connecteurs: "connecteurs", defis: "defis_famille", duel: "entrainement", survol: "entrainement", jourcourse: "courses", sante: "suivi", blessures: "suivi", materiel: "suivi", courses: "courses", nutrition: "nutrition", fractionne: "fractionne", club: "club", annuaire: "annuaire", bibliotheque: "bibliotheque", calendrier: "calendrier", organisation: "organisation", analyse: "analyse", actualites: "actualites" };
+const MODULE_DE_RUBRIQUE = { connecteurs: "connecteurs", defis: "defis_famille", duel: "entrainement", survol: "entrainement", jourcourse: "courses", sante: "suivi", suivitrail: "suivi", blessures: "suivi", materiel: "suivi", courses: "courses", nutrition: "nutrition", fractionne: "fractionne", club: "club", annuaire: "annuaire", bibliotheque: "bibliotheque", calendrier: "calendrier", organisation: "organisation", analyse: "analyse", actualites: "actualites" };
 /* le club est éteint par défaut : visible sur l'exemple, ou si le module est allumé dans le logiciel */
 function rubriqueVisible(k) { const m = MODULE_DE_RUBRIQUE[k]; if (m === "club" || m === "organisation") return etat.source === "exemple" || etat.modules[m] === true; if (m === "club") return etat.source === "exemple" || etat.modules.club === true; return !m || etat.modules[m] !== false; }
 function rubriqueCourante() { const h = location.hash.replace("#", ""); return RUBRIQUES.some((r) => r[0] === h) && rubriqueVisible(h) ? h : (h === "ouvrir" ? "ouvrir" : "aujourdhui"); }
@@ -2712,6 +2713,182 @@ function brancherAnnuaire() {
   const d = $("#dep-annu"); if (d) d.onchange = () => { etat.depAnnu = d.value; re(); };
   const c = $("#cat-annu"); if (c) c.onchange = () => { etat.catAnnu = c.value; re(); };
   const f = $("#fav-annu"); if (f) f.onchange = () => { etat.favAnnu = f.checked; re(); };
+}
+
+/* ---------- Suivi trail : le tableau de bord tenu avec Claude (mêmes règles que noyau/suivi_trail/regles.py) ---------- */
+const ST = {
+  SEUIL: 3, REPRISE: 0.5, N: 7, JOUR_TAILLE: 4 /* jeudi (getDay) */, DELAI: 2,
+  BORNES: { poids: [20, 250, false], taille_cm: [40, 200, false], jambes_note: [0, 10, true], fatigue: [0, 10, true], distance_km: [0, 500, false], dplus: [0, 20000, true], fc_moy: [30, 230, true], charge: [0, 5000, true] },
+  MOMENTS: ["matin", "soir", "après séance"],
+  num(v, cle) {
+    if (v === null || v === undefined || typeof v === "boolean") return null;
+    if (typeof v === "string") { v = v.trim().replace(",", ".").replace(/[\s ]/g, ""); if (!v) return null; }
+    v = Number(v); if (!isFinite(v)) return null;
+    const [a, b, ent] = ST.BORNES[cle]; if (v < a || v > b) return null;
+    return ent ? Math.round(v) : Math.round(v * 100) / 100;
+  },
+  iso(v) {
+    const t = String(v ?? "").trim().slice(0, 10); let m = t.match(/^(\d{4})-(\d{2})-(\d{2})$/), y, mo, d;
+    if (m) [, y, mo, d] = m; else if ((m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})$/))) [, d, mo, y] = m; else return null;
+    const dt = new Date(+y, +mo - 1, +d); return dt.getFullYear() === +y && dt.getMonth() === +mo - 1 && dt.getDate() === +d ? `${y}-${mo}-${d}` : null;
+  },
+  moment(v) { const t = String(v ?? "").trim().toLowerCase(); if (!t || t.startsWith("matin") || t.includes("réveil")) return "matin"; if (t.startsWith("soir")) return "soir"; if (t.includes("après") || t.includes("apres") || t.includes("post")) return "après séance"; return "matin"; },
+  texte(v, n = 4000) { const t = v === null || v === undefined ? "" : String(v).trim(); return t ? t.slice(0, n) : null; },
+  journal(lignes) {
+    const vus = new Map();
+    for (const l of lignes || []) { if (!l || typeof l !== "object") continue; const d = ST.iso(l.date); if (!d) continue;
+      const r = { date: d, moment: ST.moment(l.moment), poids: ST.num(l.poids ?? l.poids_kg, "poids"), jambes_note: ST.num(l.jambes_note ?? l.fatigue_jambes, "jambes_note"),
+        fatigue: ST.num(l.fatigue ?? l.fatigue_generale, "fatigue"), taille_cm: ST.num(l.taille_cm ?? l.tour_taille_cm, "taille_cm"),
+        jambes: ST.texte(l.jambes ?? l.etat_jambes, 300), note: ST.texte(l.note ?? l.notes) };
+      vus.set(d + "|" + r.moment, r); }
+    return [...vus.values()].sort((a, b) => a.date.localeCompare(b.date) || ST.MOMENTS.indexOf(a.moment) - ST.MOMENTS.indexOf(b.moment));
+  },
+  seances(lignes) {
+    const vus = new Map();
+    for (const l of lignes || []) { if (!l || typeof l !== "object") continue; const d = ST.iso(l.date); if (!d) continue;
+      const s = { date: d, type: ST.texte(l.type, 200) || "Séance", distance_km: ST.num(l.distance_km, "distance_km"), dplus: ST.num(l.dplus, "dplus"), duree: ST.texte(l.duree, 80),
+        fc_moy: ST.num(l.fc_moy, "fc_moy"), charge: ST.num(l.charge, "charge"), detail: ST.texte(l.detail) };
+      vus.set(d + "|" + s.type, s); }
+    return [...vus.values()].sort((a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type));
+  },
+  lire(obj) {
+    const res = { journal: [], seances: [] };
+    if (obj && !Array.isArray(obj) && typeof obj === "object") {
+      if ("journal" in obj || "seances" in obj) { for (const k of ["journal", "seances"]) if (Array.isArray(obj[k])) res[k].push(...obj[k]); return res; }
+      if (Array.isArray(obj.rows)) return ST.lire(obj.rows);
+      obj = [obj];
+    }
+    if (Array.isArray(obj)) { const cles = new Set(obj.slice(0, 50).flatMap((l) => l && typeof l === "object" ? Object.keys(l) : []));
+      if (["poids", "poids_kg", "jambes_note", "fatigue_jambes", "taille_cm"].some((k) => cles.has(k))) res.journal.push(...obj);
+      else if (cles.has("type") && ["charge", "detail", "distance_km", "dplus"].some((k) => cles.has(k))) res.seances.push(...obj); }
+    return res;
+  },
+  separerJambes(notes) {
+    if (!notes) return [null, null]; let jambes = null; const reste = [];
+    for (const m of String(notes).split(" — ")) { if (m.startsWith("Jambes : ") && jambes === null) jambes = m.slice(9).trim() || null; else reste.push(m); }
+    return [jambes, reste.join(" — ") || null];
+  },
+  depuisBase(d) {
+    const j = ST.journal((d.suivi || []).map((l) => { const [jt, reste] = ST.separerJambes(l.notes); return { date: String(l.date || "").slice(0, 10), moment: l.moment, poids: l.poids_kg, jambes_note: l.fatigue_jambes, fatigue: l.fatigue_generale, taille_cm: l.tour_taille_cm, jambes: jt || l.etat_jambes, note: reste }; }));
+    return { journal: j, seances: ST.seances((d.suiviTrail || []).map((s) => ({ ...s, date: String(s.date || "").slice(0, 10) }))) };
+  },
+  j(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); },
+  ecart(a, b) { return Math.round((ST.j(a) - ST.j(b)) / 864e5); },
+  jour(iso) { const d = ST.j(iso); return `${["dim", "lun", "mar", "mer", "jeu", "ven", "sam"][d.getDay()]}. ${iso.slice(8, 10)}/${iso.slice(5, 7)}`; },
+  fr(v, dec = 1) { return v === null || v === undefined ? "—" : v.toFixed(dec).replace(".", ","); },
+  pesees(j) { return j.filter((r) => r.moment === "matin" && r.poids !== null).map((r) => [r.date, r.poids]); },
+  moyennes(j, n = ST.N) { const p = ST.pesees(j); return p.map(([d], i) => { const f = p.slice(Math.max(0, i - n + 1), i + 1).map((x) => x[1]); return [d, Math.round(f.reduce((a, b) => a + b, 0) / f.length * 100) / 100]; }); },
+  reprises(j) {
+    const p = new Map(ST.pesees(j)), res = [];
+    for (const [d, v] of [...p.entries()].sort()) { if (ST.j(d).getDay() !== 1) continue; const vd = ST.j(d); vd.setDate(vd.getDate() - 3); const ven = cleJour(vd);
+      if (p.has(ven)) { const e = Math.round((v - p.get(ven)) * 100) / 100; res.push({ lundi: d, vendredi: ven, poids_lundi: v, poids_vendredi: p.get(ven), ecart: e, ok: e < ST.REPRISE }); } }
+    return res;
+  },
+  tailles(j) { return j.filter((r) => r.taille_cm !== null).map((r) => [r.date, r.taille_cm]); },
+  estJambes(s) { const t = `${s.type || ""} ${s.detail || ""}`.toLowerCase(); return ["salle", "muscu", "renfo"].some((m) => t.includes(m)) && ["jambe", "squat", "presse", "fente", "quadri", "ischio", "mollet"].some((m) => t.includes(m)); },
+  estSortie(s) { const t = (s.type || "").toLowerCase(), mots = ["trail", "footing", "fractionn", "course", "sortie", "fartlek", "tapis", "côte", "cote ", "piste", "test vma", "vma", "endurance", "ecotrail", "écotrail"];
+    if (["salle", "muscu", "renfo"].some((m) => t.includes(m))) return false; if ((t.includes("vélo") || t.includes("velo")) && !mots.some((m) => t.includes(m))) return false; return mots.some((m) => t.includes(m)) || !!s.distance_km; },
+  ecarts(seances) { const res = []; for (const sj of seances.filter(ST.estJambes)) for (const so of seances.filter(ST.estSortie)) { const e = ST.ecart(so.date, sj.date); if (e >= 1 && e < ST.DELAI) res.push({ jambes: sj.date, sortie: so.date, type: so.type }); } return res; },
+  cartes(j, s, auj = cleJour(new Date())) {
+    const p = ST.pesees(j), m = ST.moyennes(j), rep = ST.reprises(j), t = ST.tailles(j), matins = j.filter((r) => r.moment === "matin"), der = matins[matins.length - 1] || null, prec = m.length >= 8 ? m[m.length - 8][1] : null;
+    const sept = s.filter((x) => { const e = ST.ecart(auj, x.date); return e >= 0 && e < 7; });
+    return { dernier: p.length ? p[p.length - 1] : null, moyenne: m.length ? m[m.length - 1][1] : null, nb: Math.min(p.length, ST.N), evolution: m.length && prec !== null ? Math.round((m[m.length - 1][1] - prec) * 100) / 100 : null,
+      plusBas: p.length ? Math.min(...p.map((x) => x[1])) : null, reprise: rep[rep.length - 1] || null, jambes: der ? der.jambes_note : null, rpe: der ? der.fatigue : null, dateJambes: der ? der.date : null,
+      taille: t.length ? t[t.length - 1] : null, taillePrec: t.length >= 2 ? t[t.length - 2][1] : null, seances7: sept.length, charge7: sept.reduce((a, x) => a + (x.charge || 0), 0) };
+  },
+  voyants(j, s, auj = cleJour(new Date())) {
+    const res = [], dAuj = ST.j(auj);
+    const matins = j.filter((r) => r.moment === "matin" && r.jambes_note !== null);
+    if (!matins.length) res.push({ cle: "intensite", titre: "Intensité", niveau: "gris", texte: "Aucune note des jambes : envoie ton relevé du matin." });
+    else { const r = matins[matins.length - 1], n = r.jambes_note, quand = r.date === auj ? "ce matin" : `le ${ST.jour(r.date)}`;
+      let niv = n <= ST.SEUIL ? "vert" : n <= 5 ? "orange" : "rouge", txt = n <= ST.SEUIL ? `Jambes ${n}/10 ${quand} : intensité possible (fractionné, côtes, tempo).` : n <= 5 ? `Jambes ${n}/10 ${quand} : pas d'intensité, sortie facile seulement.` : `Jambes ${n}/10 ${quand} : repos ou activité très légère.`;
+      if (r.date !== auj && ST.ecart(auj, r.date) >= 1) { if (niv === "vert") niv = "gris"; txt += " Pas encore de relevé aujourd'hui."; }
+      res.push({ cle: "intensite", titre: "Intensité", niveau: niv, texte: txt }); }
+    const jambes = s.filter((x) => ST.estJambes(x) && x.date <= auj);
+    if (!jambes.length) res.push({ cle: "jambes", titre: "Jambes en salle et sorties", niveau: "vert", texte: "Aucune séance de jambes en salle récente : rien ne bloque une sortie." });
+    else { const der = jambes[jambes.length - 1], pr = ST.j(der.date); pr.setDate(pr.getDate() + ST.DELAI);
+      res.push(dAuj < pr ? { cle: "jambes", titre: "Jambes en salle et sorties", niveau: "rouge", texte: `Séance de jambes le ${ST.jour(der.date)} : pas de sortie avant le ${ST.jour(cleJour(pr))} (48 h).` }
+        : { cle: "jambes", titre: "Jambes en salle et sorties", niveau: "vert", texte: `Dernière séance de jambes le ${ST.jour(der.date)} : les 48 h sont passées. Pas de jambes en salle la veille d'une sortie.` }); }
+    const ec = ST.ecarts(s).filter((e) => ST.ecart(auj, e.sortie) < 28);
+    if (ec.length) { const e = ec[ec.length - 1], v = res[res.length - 1]; v.texte += ` Écart sur les 4 dernières semaines : sortie le ${ST.jour(e.sortie)}, au lendemain des jambes du ${ST.jour(e.jambes)}.`; if (v.niveau === "vert") v.niveau = "orange"; }
+    const rep = ST.reprises(j);
+    if (!rep.length) res.push({ cle: "week_end", titre: "Reprise du week-end", niveau: "gris", texte: "Il faut une pesée le vendredi et le lundi matin pour la calculer." });
+    else { const r = rep[rep.length - 1], signe = r.ecart > 0 ? "+" : r.ecart < 0 ? "−" : "±";
+      res.push({ cle: "week_end", titre: "Reprise du week-end", niveau: r.ok ? "vert" : "orange", texte: `Lundi ${r.lundi.slice(8, 10)}/${r.lundi.slice(5, 7)} : ${signe}${ST.fr(Math.abs(r.ecart))} kg par rapport au vendredi (${ST.fr(r.poids_vendredi)} → ${ST.fr(r.poids_lundi)} kg)` + (r.ok ? " : objectif tenu (moins de +0,5 kg)." : " : au-dessus de +0,5 kg. Après une course, regarde plutôt la pesée du mercredi.") }); }
+    const t = ST.tailles(j), lundi = new Date(dAuj); lundi.setDate(lundi.getDate() - ((dAuj.getDay() + 6) % 7)); const cs = t.filter((x) => ST.j(x[0]) >= lundi), jd = (dAuj.getDay() + 6) % 7;
+    const derT = t.length ? `Dernier : ${ST.fr(t[t.length - 1][1])} cm le ${ST.jour(t[t.length - 1][0])}.` : "";
+    if (cs.length) res.push({ cle: "taille", titre: "Tour de taille", niveau: "vert", texte: `Mesuré cette semaine : ${ST.fr(cs[cs.length - 1][1])} cm (le ${ST.jour(cs[cs.length - 1][0])}).` });
+    else if (jd === 3) res.push({ cle: "taille", titre: "Tour de taille", niveau: "orange", texte: "C'est jeudi : mesure ton tour de taille ce matin, au nombril, à jeun." });
+    else if (jd > 3) res.push({ cle: "taille", titre: "Tour de taille", niveau: "orange", texte: "Pas de tour de taille jeudi cette semaine." + (derT ? " " + derT : "") });
+    else { const je = new Date(lundi); je.setDate(je.getDate() + 3); res.push({ cle: "taille", titre: "Tour de taille", niveau: "gris", texte: `${derT ? derT + " " : ""}Prochaine mesure : jeudi ${cleJour(je).slice(8, 10)}/${cleJour(je).slice(5, 7)}.` }); }
+    return res;
+  },
+};
+function lireImportSuiviTrail() { try { const v = lireStockage("thc-suivi-trail"); const o = v ? JSON.parse(v) : null; return o && Array.isArray(o.journal) && Array.isArray(o.seances) ? o : null; } catch (e) { return null; } }
+function donneesSuiviTrail() {
+  const imp = etat.stImport === undefined ? (etat.stImport = lireImportSuiviTrail()) : etat.stImport;
+  if (imp) return { ...imp, source: "import" };
+  return { ...ST.depuisBase(etat.donnees || {}), source: etat.source };
+}
+const COUL_ST = { vert: "var(--vert)", orange: "var(--orange)", rouge: "var(--rouge)", gris: "var(--texte-3)" };
+function vueSuiviTrail() {
+  const D = donneesSuiviTrail(), c = ST.cartes(D.journal, D.seances), v = ST.voyants(D.journal, D.seances), per = etat.stPeriode || 90;
+  const coulJ = (n) => n === null ? "" : n <= ST.SEUIL ? "vert" : n <= 5 ? "orange" : "rouge";
+  const choisie = Math.min(etat.stSeance ?? 0, Math.max(0, D.seances.length - 1)), seancesInv = [...D.seances].reverse(), s = seancesInv[choisie];
+  const origine = D.source === "import" ? `Fichiers importés dans cette page le ${esc(D.le || "")} : ${D.journal.length} relevés, ${D.seances.length} séances.`
+    : D.source === "fichier" ? `Depuis ta base : les relevés de « Poids & récupération » et les séances importées dans le logiciel (Suivi › 📊 Suivi trail).`
+    : `Exemple intégré. Ouvre ta base, ou importe journal.json et seances.json du tableau de bord.`;
+  const r = c.reprise;
+  return `<section class="vue">
+    <div class="entete-vue"><h2>Suivi trail</h2><p>Le tableau de bord tenu chaque matin avec Claude : poids du matin, jambes et RPE, tour de taille, séances commentées et tes règles de récupération. Seules les pesées du matin comptent pour le poids.</p></div>
+    <div class="carte"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <button type="button" class="bouton principal" id="st-importer" style="white-space:normal">Importer le suivi Claude</button><span class="petit discret">journal.json et seances.json du tableau de bord</span>
+      ${D.source === "import" ? `<button type="button" class="bouton" id="st-oublier">Revenir à ${etat.source === "fichier" ? "ta base" : "l'exemple"}</button>` : ""}
+      <input type="file" id="st-fichiers" accept=".json,application/json" multiple hidden></div>
+      <p class="petit discret" style="margin:6px 0 0">${origine}</p>${etat.stErreur ? `<p class="petit" style="color:var(--rouge)">${esc(etat.stErreur)}</p>` : ""}</div>
+    <div class="grille g4">
+      ${carteMesure("Dernier poids (matin)", c.dernier ? ST.fr(c.dernier[1]) : "—", c.dernier ? " kg" : "", c.dernier ? `le ${esc(ST.jour(c.dernier[0]))} · plus bas : ${ST.fr(c.plusBas)} kg` : "")}
+      ${carteMesure("Moyenne des 7 pesées", c.moyenne !== null ? ST.fr(c.moyenne) : "—", c.moyenne !== null ? " kg" : "", c.evolution !== null ? `<span style="color:${c.evolution < 0 ? "var(--vert)" : c.evolution > 0 ? "var(--orange)" : "inherit"}">${c.evolution > 0 ? "+" : ""}${ST.fr(c.evolution, 2)} kg</span> en une semaine` : (c.nb ? `sur ${c.nb} pesée(s)` : ""))}
+      ${carteMesure("Reprise du week-end", r ? `<span style="color:${r.ok ? "var(--vert)" : "var(--orange)"}">${r.ecart > 0 ? "+" : ""}${ST.fr(r.ecart)}</span>` : "—", r ? " kg" : "", r ? `lundi ${r.lundi.slice(8, 10)}/${r.lundi.slice(5, 7)} / vendredi ${r.vendredi.slice(8, 10)}/${r.vendredi.slice(5, 7)} · objectif : moins de +0,5 kg` : "")}
+      ${carteMesure("Jambes / RPE du matin", c.dateJambes ? `<span style="color:var(--${coulJ(c.jambes) || "texte"})">${c.jambes ?? "—"}</span> / ${c.rpe ?? "—"}` : "—", "", c.dateJambes ? `sur 10, le ${esc(ST.jour(c.dateJambes))}` : "")}
+      ${carteMesure("Tour de taille", c.taille ? ST.fr(c.taille[1]) : "—", c.taille ? " cm" : "", c.taille ? `le ${esc(ST.jour(c.taille[0]))}${c.taillePrec !== null ? ` · ${c.taille[1] - c.taillePrec > 0 ? "+" : ""}${ST.fr(c.taille[1] - c.taillePrec)} cm depuis la mesure d'avant` : ""}` : "")}
+    </div>
+    <div class="carte"><header><h3>Tes règles de récupération</h3></header>${v.map((x) => `<p style="margin:4px 0"><span style="color:${COUL_ST[x.niveau]}">●</span> <b>${esc(x.titre)}</b> — ${esc(x.texte)}</p>`).join("")}</div>
+    <div class="carte"><header><h3>Poids du matin</h3><div class="puces" role="group" aria-label="Période">${[[30, "30 jours"], [90, "90 jours"], [0, "Tout"]].map(([j, l]) => `<button type="button" class="puce" data-st-j="${j}" aria-pressed="${per === j}">${l}</button>`).join("")}</div></header>
+      <p class="petit discret">Poids de chaque matin et moyenne des 7 dernières pesées (la courbe à suivre).</p><div class="graphe" id="g-st-poids"></div></div>
+    <div class="carte"><header><h3>Jambes et RPE du matin</h3></header><p class="petit discret">Notes sur 10 au réveil. Intensité seulement si les jambes sont à 3 ou moins.</p><div class="graphe" id="g-st-forme"></div></div>
+    <div class="carte"><header><h3>Séances commentées</h3><span class="petit discret">${D.seances.length} séance(s) · 7 derniers jours : ${c.seances7} séance(s), charge ${c.charge7}</span></header>
+      ${D.seances.length ? `<div class="tableau-cadre"><table><thead><tr><th>Date</th><th>Type</th><th class="num">Distance</th><th class="num">D+</th><th>Durée</th><th class="num">FC moy.</th><th class="num">Charge</th></tr></thead><tbody>${seancesInv.map((x, i) => `<tr data-st-s="${i}" tabindex="0" class="${i === choisie ? "choisie" : ""}" style="cursor:pointer"><td>${esc(ST.jour(x.date))} ${x.date.slice(0, 4)}</td><td class="nom">${esc(x.type)}</td><td class="num">${x.distance_km !== null ? ST.fr(x.distance_km, 2) + " km" : ""}</td><td class="num">${x.dplus !== null ? x.dplus + " m" : ""}</td><td>${esc(x.duree || "")}</td><td class="num">${x.fc_moy ?? ""}</td><td class="num">${x.charge ?? ""}</td></tr>`).join("")}</tbody></table></div>
+      ${s ? `<div style="margin-top:10px"><p style="margin:0"><b>${esc(s.type)}</b></p><p class="petit discret" style="margin:2px 0 6px">${esc(ST.jour(s.date))} ${s.date.slice(0, 4)}${[s.distance_km !== null ? ST.fr(s.distance_km, 2) + " km" : "", s.dplus !== null ? s.dplus + " m D+" : "", s.duree || "", s.fc_moy !== null ? "FC moy. " + s.fc_moy : "", s.charge !== null ? "charge " + s.charge : ""].filter(Boolean).map((t) => " · " + esc(t)).join("")}</p><p style="margin:0">${esc(s.detail || "Pas de détail.")}</p></div>` : ""}`
+      : `<p class="vide">Aucune séance. Importe seances.json ci-dessus, ou dans le logiciel (Suivi › 📊 Suivi trail).</p>`}</div>
+    <div class="carte"><header><h3>Journal</h3><span class="petit discret">${D.journal.length} relevé(s)</span></header>
+      ${D.journal.length ? `<div class="tableau-cadre"><table><thead><tr><th>Date</th><th>Moment</th><th class="num">Poids</th><th class="num">Jambes</th><th class="num">RPE</th><th class="num">Taille</th><th>Note</th></tr></thead><tbody>${[...D.journal].reverse().map((x) => `<tr><td>${esc(ST.jour(x.date))} ${x.date.slice(0, 4)}</td><td>${esc(x.moment)}</td><td class="num">${ST.fr(x.poids)}</td><td class="num">${x.jambes_note !== null ? `<span class="etat ${coulJ(x.jambes_note)}">${x.jambes_note}</span>` : ""}</td><td class="num">${x.fatigue ?? ""}</td><td class="num">${x.taille_cm !== null ? ST.fr(x.taille_cm) : ""}</td><td style="white-space:normal;min-width:14em">${esc([x.jambes ? "Jambes : " + x.jambes : "", x.note || ""].filter(Boolean).join(" — "))}</td></tr>`).join("")}</tbody></table></div>` : `<p class="vide">Aucun relevé.</p>`}</div>
+  </section>`;
+}
+function dessinerSuiviTrail() {
+  const D = donneesSuiviTrail(), per = etat.stPeriode || 90, auj = cleJour(new Date()), garde = (d) => !per || ST.ecart(auj, d) < per;
+  const moy = new Map(ST.moyennes(D.journal)), p = ST.pesees(D.journal).filter(([d]) => garde(d));
+  const g1 = $("#g-st-poids"); if (g1) courbe(g1, { series: [{ nom: "Poids du matin", couleur: "var(--bleu)", points: p.map(([d, y]) => ({ x: ST.j(d), y })), fmtBulle: (y) => ST.fr(y) + " kg" }, { nom: "Moyenne 7 pesées", couleur: "var(--orange)", points: p.map(([d]) => ({ x: ST.j(d), y: moy.get(d) })), fmtBulle: (y) => ST.fr(y, 2) + " kg" }], hauteur: 220, fmtY: (y) => ST.fr(y, Number.isInteger(y) ? 0 : 1) + " kg", marqueurs: p.length <= 40 });
+  const m = D.journal.filter((r) => r.moment === "matin" && garde(r.date) && (r.jambes_note !== null || r.fatigue !== null));
+  const g2 = $("#g-st-forme"); if (g2) courbe(g2, { series: [{ nom: "Jambes /10", couleur: "var(--orange)", points: m.map((r) => ({ x: ST.j(r.date), y: r.jambes_note })), fmtBulle: (y) => y + "/10" }, { nom: "RPE /10", couleur: "var(--bleu)", points: m.map((r) => ({ x: ST.j(r.date), y: r.fatigue })), fmtBulle: (y) => y + "/10" }], hauteur: 170, yMin: 0, yMax: 10, fmtY: (y) => String(Math.round(y)), marqueurs: m.length <= 40 });
+}
+function brancherSuiviTrail() {
+  const re = () => { const y = window.scrollY; rendreTout(); window.scrollTo(0, y); };
+  document.querySelectorAll("[data-st-j]").forEach((b) => b.onclick = () => { etat.stPeriode = +b.dataset.stJ; re(); });
+  document.querySelectorAll("tr[data-st-s]").forEach((tr) => { const ch = () => { etat.stSeance = +tr.dataset.stS; re(); }; tr.onclick = ch; tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ch(); } }; });
+  const f = $("#st-fichiers"), b = $("#st-importer"); if (b && f) b.onclick = () => f.click();
+  if (f) f.onchange = async () => {
+    const res = { journal: [], seances: [] }; etat.stErreur = "";
+    for (const fi of f.files) { try { const d = ST.lire(JSON.parse(await fi.text())); if (!d.journal.length && !d.seances.length) throw new Error("ne ressemble ni au journal ni aux séances"); res.journal.push(...d.journal); res.seances.push(...d.seances); }
+      catch (e) { etat.stErreur = `« ${fi.name} » n'a pas pu être lu (${e.message}).`; } }
+    if (res.journal.length || res.seances.length) {
+      const avant = donneesSuiviTrail();
+      etat.stImport = { journal: ST.journal([...(res.journal.length ? [] : avant.journal), ...res.journal]), seances: ST.seances([...(res.seances.length ? [] : avant.seances), ...res.seances]), le: new Date().toLocaleDateString("fr-FR") };
+      ecrireStockage("thc-suivi-trail", JSON.stringify(etat.stImport)); etat.stSeance = 0;
+    }
+    re();
+  };
+  const o = $("#st-oublier"); if (o) o.onclick = () => { etat.stImport = null; try { localStorage.removeItem("thc-suivi-trail"); } catch (e) { /* sans effet */ } re(); };
 }
 
 /* ---------- Bibliothèque trail (même liste que noyau/bibliotheque, livrée avec le logiciel) ---------- */
@@ -4419,11 +4596,12 @@ async function brancherSurvol() {
 function rendreTout() {
   rendreSource(); rendreNav();
   const r = rubriqueCourante(), c = $("#contenu");
-  const vues = { aujourdhui: vueAujourdhui, fil: vueFil, connecteurs: vueConnecteurs, sorties: vueSorties, forme: vueForme, sante: vueSante, courses: vueCourses, blessures: vueBlessures, fractionne: vueFractionne, club: vueClub, annuaire: vueAnnuaire, bibliotheque: vueBibliotheque, calendrier: vueCalendrier, organisation: vueOrganisation, analyse: vueAnalyse, actualites: vueActualites, materiel: vueMateriel, nutrition: vueNutrition, coach: vueCoach, ouvrir: vueOuvrir, jourcourse: vueJourCourse, duel: vueDuel, defis: vueDefis, survol: vueSurvol };
+  const vues = { aujourdhui: vueAujourdhui, fil: vueFil, connecteurs: vueConnecteurs, sorties: vueSorties, forme: vueForme, sante: vueSante, suivitrail: vueSuiviTrail, courses: vueCourses, blessures: vueBlessures, fractionne: vueFractionne, club: vueClub, annuaire: vueAnnuaire, bibliotheque: vueBibliotheque, calendrier: vueCalendrier, organisation: vueOrganisation, analyse: vueAnalyse, actualites: vueActualites, materiel: vueMateriel, nutrition: vueNutrition, coach: vueCoach, ouvrir: vueOuvrir, jourcourse: vueJourCourse, duel: vueDuel, defis: vueDefis, survol: vueSurvol };
   c.innerHTML = vues[r]() + `<p class="pied">Trail Hub Center · page de consultation · les données affichées viennent de ${etat.source === "fichier" ? "ta base" : "l'exemple intégré"}.</p>`;
   if (r === "sorties") { dessinerCalendrier(); rendreDetailSortie(); brancherSorties(); }
   if (r === "forme") dessinerForme();
   if (r === "sante") dessinerSante();
+  if (r === "suivitrail") { dessinerSuiviTrail(); brancherSuiviTrail(); }
   if (r === "coach") brancherCoach();
   if (r === "ouvrir") brancherDepot();
   if (r === "fil") brancherFil();
