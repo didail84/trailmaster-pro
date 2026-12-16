@@ -109,7 +109,8 @@ jobs:
 
   publier:
     needs: construire
-    if: github.event_name == 'release' || inputs.tag != ''
+    # publie ce qui a été fabriqué même si un système a échoué (un Mac qui casse ne bloque plus le .exe Windows)
+    if: always() && needs.construire.result != 'skipped' && (github.event_name == 'release' || inputs.tag != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

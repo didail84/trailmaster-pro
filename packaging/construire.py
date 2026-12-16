@@ -98,7 +98,15 @@ def dmg():
     # Version lisible dans « Lire les informations » + accès réseau local
     lancer("/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleShortVersionString {version()}", plist)
     lancer("/usr/libexec/PlistBuddy", "-c", "Add :LSMinimumSystemVersion string 12.0", plist)
-    lancer("codesign", "--force", "--deep", "--sign", "-", app)
+    # Les outils de développement de Qt (Assistant, Designer, Linguist) ramassés avec PySide6 ne
+    # servent pas et leurs liens symboliques font échouer la signature : on les retire.
+    for outil in app.glob("Contents/**/*__dot__app"):
+        shutil.rmtree(outil, ignore_errors=True)
+    try:
+        lancer("codesign", "--force", "--deep", "--sign", "-", app)
+    except subprocess.CalledProcessError:
+        print("Signature globale refusée : signature de l'application seule (PyInstaller a déjà signé les bibliothèques).")
+        lancer("codesign", "--force", "--sign", "-", app)
 
     dossier = RACINE / "dist" / "dmg"
     shutil.rmtree(dossier, ignore_errors=True)
