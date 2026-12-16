@@ -1,0 +1,22 @@
+#include <winver.h>
+1 ICON "icone.ico"
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 109,0,0,0
+PRODUCTVERSION 109,0,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040C04B0"
+    BEGIN
+      VALUE "CompanyName", "TrailMaster Pro (open source)"
+      VALUE "FileDescription", "TrailMaster Pro"
+      VALUE "FileVersion", "109"
+      VALUE "ProductName", "TrailMaster Pro"
+      VALUE "ProductVersion", "109"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x040C, 1200
+  END
+END
