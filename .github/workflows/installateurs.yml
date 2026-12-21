@@ -31,7 +31,7 @@ jobs:
             os: macos-15-intel
             contraintes: '-c packaging/contraintes-mac-intel.txt'
           - nom: mac-apple-silicon
-            os: macos-14
+            os: macos-15
             contraintes: ''
           - nom: linux-x64
             os: ubuntu-22.04

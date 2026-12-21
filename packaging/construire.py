@@ -257,7 +257,11 @@ def deb():
 def paquets_linux():
     tar_linux()
     deb()
-    appimage()
+    try:
+        appimage()
+    except subprocess.CalledProcessError as e:
+        # l'AppImage est un bonus : l'archive et le .deb suffisent sous Linux
+        print(f"AppImage non fabriquée ({e}) : archive et paquet .deb disponibles.")
 
 
 if __name__ == "__main__":
