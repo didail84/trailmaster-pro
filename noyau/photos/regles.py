@@ -23,7 +23,7 @@ SEUIL_SUR = 0.5              # en dessous : la photo est à vérifier (le filtre
 STATUTS = (("a_lire", "À lire"), ("a_verifier", "À vérifier"), ("lue", "Lue"), ("verifiee", "Vérifiée"),
            ("sans_dossard", "Sans dossard"))
 LIBELLE_STATUT = dict(STATUTS)
-ALPHABET_CODE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"     # sans 0/O ni 1/I/L : se dicte et se tape sans erreur
+ALPHABET_CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"     # sans 0/O ni 1/I/L : se dicte et se tape sans erreur
 LONGUEUR_CODE = 6
 EXTENSIONS = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff")
 

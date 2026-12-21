@@ -203,8 +203,9 @@ def serveur_a_part(base_vide, tmp_path):
     port = s.getsockname()[1]
     s.close()
     racine = Path(__file__).resolve().parent.parent
-    p = subprocess.Popen([sys.executable, str(racine / "trailhub_serveur.py"), "--base", str(base_vide), "--port", str(port),
-                          "--hote", "127.0.0.1"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    p = subprocess.Popen([sys.executable, "-u", str(racine / "trailhub_serveur.py"), "--base", str(base_vide), "--port", str(port),
+                          "--hote", "127.0.0.1"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         env={**__import__("os").environ, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1"})
     sortie = []
     for _ in range(100):
         ligne = p.stdout.readline()
