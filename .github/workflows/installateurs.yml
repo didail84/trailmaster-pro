@@ -79,8 +79,8 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           PYTHONUTF8: '1'
         run: |
-          pip install pytest
-          python -m pytest -q -p no:cacheprovider tests
+          pip install pytest pytest-timeout
+          python -m pytest -q -rfE -p no:cacheprovider --timeout=180 tests
 
       - name: Fabrication
         shell: bash
