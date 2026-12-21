@@ -11,6 +11,7 @@ local et quand le logiciel est branché sur le serveur du club.
 """
 
 import io
+import os
 import json
 import shutil
 import tempfile
@@ -96,7 +97,9 @@ def importer_contenu(evenement_id, nom, contenu, source="dossier", photographe=N
         raise ErreurPhotos(f"{nom} : photo trop grosse (plus de 60 Mo).")
     ev = _ev(evenement_id)
     d = dossier(evenement_id)
-    tmp = Path(tempfile.mkstemp(dir=d, suffix=".tmp")[1])
+    fd, chemin_tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
+    os.close(fd)                      # sous Windows, un fichier resté ouvert ne peut être ni déplacé ni effacé
+    tmp = Path(chemin_tmp)
     try:
         tmp.write_bytes(contenu)
         emp = IM.empreinte(tmp)
