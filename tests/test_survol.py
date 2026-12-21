@@ -189,11 +189,20 @@ def test_page_et_fenetre(base_vide):
         "from interface import survol_3d as S3\n"
         "from PySide6.QtWidgets import QApplication; app = QApplication([])\n"
         "f = S3.SurvolFenetre(('sortie', 1), 1)\n"
-        "print('OK', f.combo_sortie.count(), f.donnees['id'], len(f.donnees['pts']))\n"
+        "print('OK', f.combo_sortie.count(), f.donnees['id'], len(f.donnees['pts']), flush=True)\n"
+        "import os; os._exit(0)\n"
     ) % (str(racine), str(base_vide))
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QTWEBENGINE_CHROMIUM_FLAGS="--no-sandbox")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, env=env)
-    assert "OK 1 1 400" in r.stdout, r.stderr[-800:]
+    # sortie dans un fichier (pas de tuyau) : un processus du moteur web resté ouvert ne peut pas bloquer le test
+    sortie = base_vide.parent / "survol_sortie.txt"
+    with open(sortie, "w") as f_out:
+        proc = subprocess.Popen([sys.executable, "-c", code], stdout=f_out, stderr=subprocess.STDOUT, env=env)
+        try:
+            proc.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    texte = sortie.read_text(errors="replace")
+    assert "OK 1 1 400" in texte, texte[-800:]
 
 
 def test_page_claude_reprend_le_meme_survol():

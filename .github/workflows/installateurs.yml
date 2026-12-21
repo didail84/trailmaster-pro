@@ -74,6 +74,7 @@ jobs:
 
       - name: Tests automatiques
         shell: bash
+        timeout-minutes: 20
         env:
           QT_QPA_PLATFORM: offscreen
           PYTHONUTF8: '1'
